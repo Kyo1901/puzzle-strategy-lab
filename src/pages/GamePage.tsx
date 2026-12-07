@@ -1,3 +1,4 @@
+import { BookOpen } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { findGame } from '../core/games'
 import { DIFFICULTIES } from '../core/types'
@@ -11,20 +12,29 @@ export function GamePage() {
 
   return (
     <>
-      <h1>{game.name}</h1>
+      <p className={styles.eyebrow}>{game.phase}</p>
+      <h1 className={styles.title}>{game.name}</h1>
       <p className={styles.lead}>{game.summary}</p>
-      <h2>학습</h2>
-      <p>
-        <Link to={`/${game.id}/learn`}>전략·공식 문서 보기</Link>
-      </p>
-      <h2>풀이</h2>
-      <ul className={styles.inline}>
-        {DIFFICULTIES.map((d) => (
-          <li key={d}>
-            <Link to={`/${game.id}/play/${d}`}>{d}</Link>
-          </li>
-        ))}
-      </ul>
+
+      <section className={styles.section}>
+        <h2>학습</h2>
+        <Link to={`/${game.id}/learn`} className={styles.chip}>
+          <BookOpen size={14} aria-hidden="true" /> 전략·공식 문서 보기
+        </Link>
+      </section>
+
+      <section className={styles.section}>
+        <h2>풀이</h2>
+        <ul className={styles.chips}>
+          {DIFFICULTIES.map((d) => (
+            <li key={d}>
+              <Link to={`/${game.id}/play/${d}`} className={styles.chip}>
+                {d}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   )
 }
