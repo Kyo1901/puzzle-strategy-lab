@@ -10,6 +10,16 @@
 | React, React DOM, scheduler | Copyright (c) Meta Platforms, Inc. and affiliates. | MIT | https://github.com/facebook/react |
 | React Router | Copyright (c) React Training LLC 2015-2019, Copyright (c) Remix Software Inc. 2020-2021, Copyright (c) Shopify Inc. 2022-2023 | MIT | https://github.com/remix-run/react-router |
 | idb-keyval | Copyright 2016, Jake Archibald | Apache-2.0 | https://github.com/jakearchibald/idb-keyval |
+| Lucide (lucide-react) | Copyright (c) Lucide Contributors | ISC | https://github.com/lucide-icons/lucide |
+
+## 폰트 (사이트에 포함)
+
+| 이름 | 저작권 | 라이선스 | 소스 |
+|---|---|---|---|
+| Pretendard | Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard | SIL OFL 1.1 | https://github.com/orioncactus/pretendard |
+| JetBrains Mono (@fontsource-variable/jetbrains-mono) | Copyright 2020 The JetBrains Mono Project Authors | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono |
+
+폰트 CSS 는 빌드 라이선스 자동 수집(`licenses.txt`) 대상에서 빠질 수 있어 이 표로 고지합니다.
 
 ## 이후 단계에서 추가 예정
 

@@ -5,7 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="스도쿠·체스 등 퍼즐·전략 게임의 전략을 공부하고 난이도별로 풀이하는 개인 학습 사이트" />
+    <meta name="theme-color" content="#0b0c0f" />
     <title>Puzzle Strategy Lab</title>
+    <script>
+      // 첫 렌더 전에 테마를 적용해 깜빡임을 막는다 (규칙은 src/lib/theme.ts 와 동일)
+      ;(function () {
+        var saved = null
+        try { saved = localStorage.getItem('psl-theme') } catch (e) {}
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

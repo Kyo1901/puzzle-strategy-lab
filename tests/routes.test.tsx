@@ -13,8 +13,10 @@ describe('routes', () => {
   it('홈에 게임 카드를 표시한다', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('퍼즐·전략 게임 학습실')
-    // 내비게이션과 카드에 각각 1개씩 존재
-    expect(screen.getAllByRole('link', { name: '체스' })).toHaveLength(2)
+    // 카드 전체가 링크이며 게임 상세로 이동한다
+    expect(screen.getByRole('heading', { level: 2, name: '체스' }).closest('a')).toHaveAttribute('href', '/chess')
+    // 헤더 내비게이션 링크
+    expect(screen.getByRole('link', { name: '체스' })).toHaveAttribute('href', '/chess')
   })
 
   it('게임 페이지에 난이도 링크를 표시한다', () => {

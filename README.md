@@ -10,6 +10,8 @@
 
 React 19 · Vite 8 · TypeScript · React Router 7(해시 라우터) · idb-keyval(IndexedDB) · Vitest
 
+디자인: CSS Modules + 디자인 토큰(다크 우선, 라이트 토글) · Pretendard / JetBrains Mono · lucide 아이콘
+
 ## 실행
 
 ```bash
@@ -24,6 +26,7 @@ npm run build      # dist/ 생성 (licenses.txt 포함)
 | Phase | 내용 | 상태 |
 |---|---|---|
 | 1 | 셋업, 라우팅, 저장소, CI, GitHub Pages 배포, 라이선스 고지 | 진행 중 |
+| 1.5 | 모던 디자인 (토큰·폰트·다크 모드·홈 리디자인) | 진행 중 |
 | 2 | 스도쿠 (기법 솔버·생성기·난이도 판정·힌트·학습 문서) | 예정 |
 | 3 | 체스 (학습 문서·테마 퍼즐·Stockfish PC 대전) | 예정 |
 | 4 | 풀이 기록 대시보드 | 예정 |

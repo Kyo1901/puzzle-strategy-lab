@@ -11,14 +11,17 @@ export function LicensesPage() {
 
   return (
     <>
-      <h1>오픈소스 라이선스</h1>
+      <h1 className={styles.title}>오픈소스 라이선스</h1>
 
+      <section className={styles.section}>
       <h2>이 사이트</h2>
       <p>
         이 사이트는 GNU General Public License v3.0 이상(GPL-3.0-or-later)으로 배포됩니다. 전체 소스
         코드는 <a href={REPO_URL}>{REPO_URL}</a> 에서 받을 수 있습니다.
       </p>
+      </section>
 
+      <section className={styles.section}>
       <h2>사용한 오픈소스</h2>
       <p>
         번들에 포함된 라이브러리의 저작권 고지와 라이선스 전문은{' '}
@@ -27,6 +30,7 @@ export function LicensesPage() {
         참고하세요.
       </p>
       <p className={styles.note}>licenses.txt 는 빌드 결과물에만 포함되며 개발 서버에서는 열리지 않습니다.</p>
+      </section>
     </>
   )
 }

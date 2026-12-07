@@ -1,0 +1,87 @@
+.sudoku,
+.chess,
+.kakuro {
+  display: grid;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  user-select: none;
+}
+
+.sudoku {
+  grid-template-columns: repeat(9, 1fr);
+  border: 1.5px solid var(--color-text-subtle);
+  font-size: 0.7rem;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.sudoku .cell[data-edge-right] {
+  border-right: 1.5px solid var(--color-text-subtle);
+}
+
+.sudoku .cell[data-edge-bottom] {
+  border-bottom: 1.5px solid var(--color-text-subtle);
+}
+
+.chess {
+  grid-template-columns: repeat(8, 1fr);
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', sans-serif;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.chess > span {
+  display: grid;
+  place-items: center;
+}
+
+.white {
+  color: #fafafa;
+  /* 밝은 칸 위에서도 보이도록 외곽선 효과 */
+  text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 1px #000;
+}
+
+.black {
+  color: #16171b;
+}
+
+.light {
+  background: var(--board-light);
+}
+
+.dark {
+  background: var(--board-dark);
+}
+
+.kakuro {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+}
+
+.kakuro .cell {
+  border: 0;
+}
+
+.clue {
+  /* 단서 칸: 대각선으로 가로·세로 합을 나누는 가쿠로 표기 */
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 0.5px),
+      var(--color-text-subtle) 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    color-mix(in srgb, var(--color-text-subtle) 40%, var(--color-surface));
+}
