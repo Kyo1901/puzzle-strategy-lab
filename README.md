@@ -1,2 +1,34 @@
 # puzzle-strategy-lab
-내가 즐기기 위한 퍼즐/전략 놀이터
+
+내가 즐기기 위한 퍼즐/전략 놀이터.
+스도쿠·체스(이후 가쿠로)의 전략과 공식을 공부하고, 난이도별 문제로 연습하는 개인 학습 사이트입니다.
+
+- 배포: https://kyo1901.github.io/puzzle-strategy-lab/
+- 설계 문서: [docs/research.md](docs/research.md), [docs/plan.md](docs/plan.md)
+
+## 기술 스택
+
+React 19 · Vite 8 · TypeScript · React Router 7(해시 라우터) · idb-keyval(IndexedDB) · Vitest
+
+## 실행
+
+```bash
+npm install
+npm run dev        # 개발 서버
+npm test           # 단위 테스트
+npm run build      # dist/ 생성 (licenses.txt 포함)
+```
+
+## 구현 단계
+
+| Phase | 내용 | 상태 |
+|---|---|---|
+| 1 | 셋업, 라우팅, 저장소, CI, GitHub Pages 배포, 라이선스 고지 | 진행 중 |
+| 2 | 스도쿠 (기법 솔버·생성기·난이도 판정·힌트·학습 문서) | 예정 |
+| 3 | 체스 (학습 문서·테마 퍼즐·Stockfish PC 대전) | 예정 |
+| 4 | 풀이 기록 대시보드 | 예정 |
+| 5 | 가쿠로 | 후순위 |
+
+## 라이선스
+
+[GPL-3.0-or-later](LICENSE). 서드파티 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
