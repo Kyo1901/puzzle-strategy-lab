@@ -8,3 +8,7 @@ import { afterEach } from 'vitest'
 afterEach(() => {
   cleanup()
 })
+
+// jsdom 에 없는 스크롤 API (학습 문서의 해시 이동) 는 아무 일도 하지 않게 둔다
+Element.prototype.scrollIntoView = () => {}
+window.scrollTo = () => {}

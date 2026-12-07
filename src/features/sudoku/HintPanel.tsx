@@ -1,6 +1,7 @@
 import { BookOpen, Check, ChevronRight, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
+import { docForTechnique } from './learn/docs'
 import styles from './Sudoku.module.css'
 import { useSudokuGame } from './useSudokuGame'
 
@@ -42,7 +43,7 @@ export function HintPanel() {
           </button>
         )}
         {tech && (
-          <Link to={`/sudoku/learn#${tech.id}`} className={styles.learnLink}>
+          <Link to={`/sudoku/learn/${docForTechnique(tech.id)?.slug ?? ''}#${tech.id}`} className={styles.learnLink}>
             <BookOpen size={14} /> {tech.name} 배우기
           </Link>
         )}

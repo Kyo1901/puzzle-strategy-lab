@@ -23,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: 'licenses', element: <LicensesPage /> },
       { path: ':gameId', element: <GamePage /> },
       { path: ':gameId/learn', element: <LearnPage /> },
+      { path: ':gameId/learn/:docId', element: <LearnPage /> },
       { path: ':gameId/play/:difficulty', element: <PlayPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

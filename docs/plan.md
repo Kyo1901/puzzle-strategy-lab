@@ -347,3 +347,10 @@ tests/sudoku/                      # 기법별 고정 퍼즐 테스트, 솔버·
 - 기법 기반 생성은 brute-force 생성보다 느림 → Worker + 사전 생성 풀로 보완.
 - 쿼드·소드피시까지 구현해도 일부 익스트림 퍼즐은 체인 기법이 필요 → 해당 퍼즐은 제외(학습 목적 우선), 체인 기법은 후속 단계.
 - Zustand·MDX는 이 Phase에서 처음 도입(plan 1절 선택 그대로).
+
+### 10.8 Phase 2c 구현 메모 (계획 대비 세부 결정)
+- 라우트: `/sudoku/learn` (목록), `/sudoku/learn/:docId` (문서). 해시 라우터 안에서 기법 앵커는 `#/sudoku/learn/x-wing#xWing` 형태. 예전 링크 `/sudoku/learn#xWing` 은 해당 문서로 넘긴다.
+- 예제 판은 MDX 안에서 가이드 표기(`R3C7:5`, `r3 c7 b3`, `R3C4-R3C6`)로 적는다 (`src/features/sudoku/learn/notation.ts`). 그림은 "판 상태 → 근거 → 결론" 단계 재생, 후보 칸은 "제거 전/후" 전환.
+- 문서 10편: 가이드 1~9장 + 12장. 10편(연습 루틴)에 13장(풀이 기록)·10장(그래프·컬러링)·11장(그 밖의 기법)을 요약해 넣었다.
+- "직접 풀어 보기": `/sudoku/play/:difficulty?technique=xWing` (그 기법이 최고 기법인 퍼즐) / `?example=guide-extreme-1` (가이드 익스트림 Level 1 시작 판, 엔진으로 유일해·expert 확인).
+- 난이도별 풀에는 소드피시·쿼드·히든 트리플이 최고 기법인 퍼즐이 거의 없어 `src/data/sudoku-technique-pool.json` (스크립트 `npm run pool:sudoku-techniques`)으로 보충.
