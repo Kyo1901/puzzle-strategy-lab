@@ -20,7 +20,7 @@ export const GAMES: readonly GameInfo[] = [
     name: '스도쿠',
     summary: '싱글부터 X-Wing까지, 기법 단위로 배우고 난이도별로 풉니다.',
     phase: 'Phase 2',
-    available: false,
+    available: true,
   },
   {
     id: 'chess',

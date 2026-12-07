@@ -10,6 +10,7 @@
 | React, React DOM, scheduler | Copyright (c) Meta Platforms, Inc. and affiliates. | MIT | https://github.com/facebook/react |
 | React Router | Copyright (c) React Training LLC 2015-2019, Copyright (c) Remix Software Inc. 2020-2021, Copyright (c) Shopify Inc. 2022-2023 | MIT | https://github.com/remix-run/react-router |
 | idb-keyval | Copyright 2016, Jake Archibald | Apache-2.0 | https://github.com/jakearchibald/idb-keyval |
+| Zustand | Copyright (c) 2019 Paul Henschel | MIT | https://github.com/pmndrs/zustand |
 | Lucide (lucide-react) | Copyright (c) Lucide Contributors | ISC | https://github.com/lucide-icons/lucide |
 
 ## 폰트 (사이트에 포함)

@@ -30,6 +30,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Worker 를 ES 모듈로 빌드해 사전 풀(JSON)을 필요할 때만 불러오도록 분리
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
