@@ -8,7 +8,7 @@
 
 ## 기술 스택
 
-React 19 · Vite 8 · TypeScript · React Router 7(해시 라우터) · idb-keyval(IndexedDB) · Vitest
+React 19 · Vite 8 · TypeScript · React Router 7(해시 라우터) · Zustand · idb-keyval(IndexedDB) · Web Worker · Vitest
 
 디자인: CSS Modules + 디자인 토큰(다크 우선, 라이트 토글) · Pretendard / JetBrains Mono · lucide 아이콘
 
@@ -28,7 +28,7 @@ npm run pool:sudoku  # 스도쿠 사전 생성 퍼즐 풀 재생성 (약 4분)
 |---|---|---|
 | 1 | 셋업, 라우팅, 저장소, CI, GitHub Pages 배포, 라이선스 고지 | 완료 |
 | 1.5 | 모던 디자인 (토큰·폰트·다크 모드·홈 리디자인) | 완료 |
-| 2 | 스도쿠 (2a 엔진 → 2b 풀이 화면 → 2c 학습 문서) | 진행 중 |
+| 2 | 스도쿠 (2a 엔진 ✓ → 2b 풀이 화면 ✓ → 2c 학습 문서) | 진행 중 |
 | 3 | 체스 (학습 문서·테마 퍼즐·Stockfish PC 대전) | 예정 |
 | 4 | 풀이 기록 대시보드 | 예정 |
 | 5 | 가쿠로 | 후순위 |
