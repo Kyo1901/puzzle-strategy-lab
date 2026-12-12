@@ -1,8 +1,13 @@
 /**
  * 퍼즐 공급자. Worker 가 있으면 Worker 로 생성하고, 없으면(테스트 환경 등) 사전 풀에서 꺼낸다.
  */
+import { countSolutions } from '../../core/sudoku/bruteSolver'
 import type { SudokuPuzzle } from '../../core/sudoku/generator'
+import { formatValues, parseValues } from '../../core/sudoku/grid'
+import { solveLogically } from '../../core/sudoku/logicalSolver'
+import { TECHNIQUES, type TechniqueId } from '../../core/sudoku/techniques'
 import type { Difficulty } from '../../core/types'
+import { EXAMPLE_PUZZLES } from '../../data/sudoku-examples'
 import type { SudokuWorkerRequest, SudokuWorkerResponse } from '../../workers/sudoku.worker'
 
 let worker: Worker | null = null
@@ -41,4 +46,53 @@ export function requestPuzzle(difficulty: Difficulty): Promise<SudokuPuzzle> {
     pending.set(id, resolve)
     w.postMessage({ id, difficulty } satisfies SudokuWorkerRequest)
   })
+}
+
+/** 퍼즐에 쓰인 기법 중 사다리에서 가장 뒤(가장 어려운) 기법 */
+export function hardestTechnique(puzzle: SudokuPuzzle): TechniqueId {
+  const order = (t: TechniqueId) => TECHNIQUES.findIndex((x) => x.id === t)
+  return puzzle.techniques.reduce((a, b) => (order(b) > order(a) ? b : a))
+}
+
+/**
+ * 특정 기법을 연습할 퍼즐을 고른다 (학습 문서의 "이 기법이 필요한 문제 풀기").
+ * 우선순위: ① 그 기법이 최고 기법인 퍼즐 ② 그 기법을 쓰는 퍼즐 ③ 해당 난이도의 아무 퍼즐.
+ * 난이도별 풀과 드문 기법 보충 풀을 함께 찾는다.
+ */
+export async function puzzleForTechnique(
+  technique: TechniqueId,
+  random: () => number = Math.random,
+): Promise<SudokuPuzzle> {
+  const [{ default: pool }, { default: extra }] = await Promise.all([
+    import('../../data/sudoku-pool.json'),
+    import('../../data/sudoku-technique-pool.json'),
+  ])
+  const all = [...(Object.values(pool).flat() as SudokuPuzzle[]), ...(extra as SudokuPuzzle[])]
+  const pick = (list: SudokuPuzzle[]) => list[Math.floor(random() * list.length)]
+
+  const hardest = all.filter((p) => hardestTechnique(p) === technique)
+  if (hardest.length) return pick(hardest)
+  const using = all.filter((p) => p.techniques.includes(technique))
+  if (using.length) return pick(using)
+  return puzzleFromPool(TECHNIQUES.find((t) => t.id === technique)!.difficulty, random)
+}
+
+/**
+ * 이름이 붙은 예제 퍼즐(가이드 판)을 SudokuPuzzle 로 만든다. 정답·기법은 엔진으로 계산.
+ * @returns 없는 id 이거나 유일해가 아니면 null
+ */
+export function examplePuzzle(id: string): SudokuPuzzle | null {
+  const example = EXAMPLE_PUZZLES[id]
+  if (!example) return null
+  const values = parseValues(example.givens)
+  const { count, solution } = countSolutions(values, 2)
+  const result = solveLogically(values)
+  if (count !== 1 || !solution || !result.solved || !result.difficulty) return null
+  return {
+    givens: example.givens,
+    solution: formatValues(solution),
+    difficulty: result.difficulty,
+    techniques: result.techniques,
+    seed: 0,
+  }
 }

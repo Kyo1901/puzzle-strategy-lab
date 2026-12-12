@@ -1,8 +1,10 @@
 import { PartyPopper, RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
 import type { Difficulty } from '../../core/types'
-import { formatTime, startGame } from './gameActions'
+import { EXAMPLE_PUZZLES } from '../../data/sudoku-examples'
+import { formatTime, startGame, type PuzzleSource } from './gameActions'
 import { Controls } from './Controls'
 import { HintPanel } from './HintPanel'
 import styles from './Sudoku.module.css'
@@ -63,13 +65,24 @@ function useTimer() {
 /**
  * 스도쿠 풀이 화면: 보드 | 사이드 패널(타이머·힌트·도구)
  * @param props.difficulty 난이도
+ * @param props.source 학습 문서에서 지정한 퍼즐 출처 (기법 연습·예제)
  */
-export function SudokuPlay({ difficulty }: { difficulty: Difficulty }) {
+export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty; source?: PuzzleSource }) {
   const { status, elapsedMs, hintsUsed, puzzle } = useSudokuGame()
+  const { technique, example } = source
 
   useEffect(() => {
-    void startGame(difficulty)
-  }, [difficulty])
+    void startGame(difficulty, false, { technique, example })
+  }, [difficulty, technique, example])
+
+  /** 새 퍼즐: 기법 연습 중이면 같은 기법의 다른 퍼즐, 아니면 같은 난이도 */
+  const newPuzzle = () => void startGame(difficulty, true, { technique })
+  // 출처 표시 (예: "X-윙 연습", "가이드 익스트림 Level 1")
+  const sourceLabel = example
+    ? EXAMPLE_PUZZLES[example]?.title
+    : technique
+      ? `${TECHNIQUE_BY_ID[technique].name} 연습`
+      : null
   useKeyboard()
   useTimer()
 
@@ -88,6 +101,7 @@ export function SudokuPlay({ difficulty }: { difficulty: Difficulty }) {
       <aside className={styles.side}>
         <div className={styles.meta}>
           <span className={styles.badge}>{difficulty}</span>
+          {sourceLabel && <span className={styles.badge}>{sourceLabel}</span>}
           <span className={styles.timer} aria-label="경과 시간">
             {formatTime(elapsedMs)}
           </span>
@@ -102,7 +116,7 @@ export function SudokuPlay({ difficulty }: { difficulty: Difficulty }) {
               {formatTime(elapsedMs)} · 힌트 {hintsUsed}회
               {puzzle && ` · 사용 기법 ${puzzle.techniques.length}종`}
             </p>
-            <button type="button" className={styles.primary} onClick={() => void startGame(difficulty, true)}>
+            <button type="button" className={styles.primary} onClick={newPuzzle}>
               새 퍼즐
             </button>
           </div>
@@ -121,7 +135,7 @@ export function SudokuPlay({ difficulty }: { difficulty: Difficulty }) {
               // 풀던 판을 버리기 전에 확인
               const inProgress = status === 'playing' && useSudokuGame.getState().past.length > 0
               if (!inProgress || window.confirm('지금 풀던 퍼즐을 버리고 새 퍼즐을 시작할까요?')) {
-                void startGame(difficulty, true)
+                newPuzzle()
               }
             }}
           >
