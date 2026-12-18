@@ -1,0 +1,75 @@
+7~10편에서 본 전술을 직접 풀어 봅니다. **둘 차례인 쪽이 판 아래쪽**에 오도록 보드를 돌려 두었습니다. 틀리면 "다시" 가 뜨고, 맞으면 상대 응수를 자동으로 둔 뒤 다음 수를 기다립니다. 막히면 힌트를 한 번 누르면 모티프 이름이, 두 번 누르면 움직일 기물이 표시됩니다.
+
+<Note>
+  푸는 순서: **체크 → 잡기 → 위협** 순서로 후보를 적고, 마지막에 상대의 응수(특히 반격 체크)를 확인합니다. 메이트 문제는 정답과 다른 메이트 수를 두어도 정답으로 인정합니다.
+</Note>
+
+## 기초 (●○○○○)
+
+<ChessPuzzle label="문제 1" fen="r3k3/8/8/8/8/8/5PPP/6K1 b - - 0 1" solution="Ra1#" goal="한 수로 체크메이트" hint="백랭크 메이트">
+  백 킹 앞 폰 세 개가 그대로라 킹이 첫 줄에 갇혀 있습니다. 룩이 첫 줄로 들어가면 끝입니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 2" fen="6k1/8/2n1n3/8/3P4/8/8/6K1 w - - 0 1" solution="d5" goal="기물을 얻으세요" hint="폰 포크">
+  `1.d5` 로 폰 하나가 c6·e6 나이트를 동시에 공격합니다. 1점짜리 폰으로 3점짜리 기물을 얻습니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 3" fen="4k3/pp3ppp/8/8/1n6/8/PP3PPP/R3K3 b - - 0 1" solution="Nc2+ Kd2 Nxa1" goal="룩을 얻으세요" hint="나이트 포크">
+  `1...Nc2+` 가 킹과 a1 룩을 함께 공격합니다. 킹이 피한 뒤 `2...Nxa1` 입니다.
+</ChessPuzzle>
+
+## 기본 (●●○○○)
+
+<ChessPuzzle label="문제 4" fen="6k1/6r1/8/8/R2K4/8/8/8 b - - 0 1" solution="Rg4+ Ke5 Rxa4" goal="룩을 얻으세요" hint="스큐어">
+  `1...Rg4+` 로 킹을 4 랭크에서 비키게 하면 뒤의 a4 룩이 드러납니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 5" fen="4k3/8/8/3p4/1b6/2N5/8/4K3 b - - 0 1" solution="d4" goal="기물을 얻으세요" hint="절대 핀 + 폰 공격">
+  c3 나이트는 b4 비숍에 의해 e1 킹에 묶여 있어 움직일 수 없습니다. `1...d4` 로 폰이 공격하면 나이트를 잃습니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 7" fen="7k/8/8/8/8/5n2/r7/7K b - - 0 1" solution="Rh2#" goal="한 수로 체크메이트" hint="아라비안 메이트">
+  f3 나이트가 h2 룩을 지키고 g1 도 막습니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 9" fen="7k/8/8/8/8/1r6/r7/7K b - - 0 1" solution="Rb1#" goal="한 수로 체크메이트" hint="래더 메이트">
+  a2 룩이 2 랭크를 막고 있으니, 다른 룩이 1 랭크로 들어가면 됩니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 10" fen="3qk3/8/8/8/2B5/8/8/4K3 b - - 0 1" solution="Qh4+ Kd2 Qxc4" goal="비숍을 얻으세요" hint="체크를 겸하는 퀸 포크">
+  `1...Qh4+` 는 e1 킹을 체크하면서 4 랭크를 따라 c4 비숍도 공격합니다.
+</ChessPuzzle>
+
+## 중급 (●●●○○)
+
+<ChessPuzzle label="문제 6" fen="4r1k1/ppp2ppp/8/4n3/8/8/PPPB1P1P/3QKB2 b - - 0 1" solution="Nf3#" goal="한 수로 체크메이트" hint="더블 체크">
+  나이트가 비키면 e8 룩이 체크하고, 나이트도 동시에 e1 을 체크합니다. 더블 체크는 킹이 피하는 것만 가능한데 피할 칸이 없습니다. `1...Nd3#` 도 같은 원리의 메이트입니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 8" fen="r7/k7/8/8/8/8/4n1PK/8 b - - 0 1" solution="Rh8#" goal="한 수로 체크메이트" hint="아나스타시아 메이트">
+  e2 나이트가 g1·g3 을 막고, g2 폰이 자기 킹을 가둡니다. 룩이 h 파일로 오면 메이트입니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 11" fen="3rk3/8/8/3n4/8/8/6Q1/3K4 b - - 0 1" solution="Ne3+ Ke2 Nxg2" goal="퀸을 얻으세요" hint="디스커버드 체크">
+  나이트가 비키면 d8 룩이 d1 킹을 체크합니다. 나이트는 그 수로 g2 퀸을 공격하고 있으므로 체크를 피한 뒤 `2...Nxg2` 입니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 13" fen="6k1/5p1p/8/3q4/4N3/8/5PPP/6K1 w - - 0 1" solution="Nf6+ Kg7 Nxd5" goal="퀸을 얻으세요" hint="로열 포크">
+  `1.Nf6+` 는 킹과 퀸을 동시에 공격하는 로열 포크입니다. g 폰이 없어 나이트를 잡을 수도 없습니다.
+</ChessPuzzle>
+
+## 상급 (●●●●○ ~ ●●●●●)
+
+<ChessPuzzle label="문제 12" fen="3r2k1/5ppp/8/3p4/1b6/2N5/5PPP/4QRK1 b - - 0 1" solution="d4" goal="기물을 얻으세요" hint="상대 핀 + 폰 공격">
+  b4 비숍이 c3 나이트를 e1 퀸에 묶은 상대 핀입니다. `1...d4` 로 나이트를 공격하면 백은 나이트와 퀸을 동시에 지킬 수 없습니다. 나이트가 피하면 `...Bxe1` 로 퀸을 잃습니다.
+</ChessPuzzle>
+
+<ChessPuzzle label="문제 14" fen="5r1k/6pp/7N/8/8/1Q6/8/K7 w - - 0 1" solution="Qg8+ Rxg8 Nf7#" goal="2수 만에 체크메이트" hint="스머더드 메이트">
+  `1.Qg8+!` 퀸 희생으로 룩을 g8 로 끌어들이면 킹은 자기 기물에 완전히 둘러싸이고, `2.Nf7#` 이 마무리합니다.
+</ChessPuzzle>
+
+## 이렇게 공부하세요
+
+- **오프닝**: 5원칙으로 10수를 두고, 백 오프닝 하나와 흑 대응 둘만 고릅니다. 수마다 이유를 한 줄로 말할 수 있어야 하며, 이론에서 벗어나면 원칙으로 돌아갑니다. 대국이 끝나면 복기합니다.
+- **전술**: 초중급에서는 오프닝 지식보다 전술 실수를 줄이는 쪽이 승패에 더 크게 작용합니다. 매일 몇 문제씩 풀고, 풀기 전에 후보 수를 먼저 적고, 틀린 문제는 다음 날 다시 풉니다.
+- **다음 단계**: 중반 전략(폰 구조, 약한 칸, 열린 파일)과 기본 엔드게임(킹과 폰의 대립)으로 이어집니다.
