@@ -354,3 +354,123 @@ tests/sudoku/                      # 기법별 고정 퍼즐 테스트, 솔버·
 - 문서 10편: 가이드 1~9장 + 12장. 10편(연습 루틴)에 13장(풀이 기록)·10장(그래프·컬러링)·11장(그 밖의 기법)을 요약해 넣었다.
 - "직접 풀어 보기": `/sudoku/play/:difficulty?technique=xWing` (그 기법이 최고 기법인 퍼즐) / `?example=guide-extreme-1` (가이드 익스트림 Level 1 시작 판, 엔진으로 유일해·expert 확인).
 - 난이도별 풀에는 소드피시·쿼드·히든 트리플이 최고 기법인 퍼즐이 거의 없어 `src/data/sudoku-technique-pool.json` (스크립트 `npm run pool:sudoku-techniques`)으로 보충.
+
+## 11. Phase 3 상세 계획 — 체스 (v7, 승인 대기)
+
+> 참고 자료: 사용자 아티팩트 「체스 오프닝 가이드」(https://claude.ai/artifact/YNuAKwPvTdXfdwzPCHZt5F, 15장).
+> 텍스트 추출본: `/mnt/project-files/puzzle-site/chess-guide-extract.md`.
+> 가이드는 **기보·기물 가치·오프닝·함정·전술·메이트·연습 문제**까지 다룬다. **중반 전략과 엔드게임은 가이드에 없으므로** 직접 새로 쓴다(책·사이트 문장 복제 금지, 모든 수순은 chess.js 테스트로 검증).
+
+### 11.1 기술 선택 (plan 1절 확정안을 최신 버전으로 재확인, 2026-12-18)
+| 영역 | 선택 | 이유 | 대안·트레이드오프 |
+|---|---|---|---|
+| 규칙·SAN/FEN | **chess.js 1.4.0** (BSD-2) | 합법 수·체크메이트·PGN 처리 표준, 타입 내장 | 직접 구현: 이득 없음 |
+| 보드 UI | **react-chessboard 5.12** (MIT, React 19 peer) | 드래그·터치·화살표·칸 강조 내장 → 문서 예제·퍼즐·대국에 **한 컴포넌트**로 통일 | chessground(GPL, 명령형 API, Lichess 품질) / 자체 SVG 보드: 문서용은 가볍지만 드래그·터치 구현 비용 큼 |
+| 엔진 | **stockfish 19.0.2 `lite-single`** (GPL-3.0, js+wasm 약 1.7MB) | 교차 출처 격리 헤더 불필요(GitHub Pages에서 설정 불가), 사람보다 충분히 강함 | full(94MB) 과대 / multi-thread: COOP·COEP 헤더 필요 → Pages 불가 |
+| 퍼즐 데이터 | **Lichess 퍼즐 DB** (CC0) 추출본 | 테마·레이팅 태그가 붙은 400만+ 문제, 라이선스 제약 없음 | 직접 제작: 양 부족 |
+
+- 엔진 파일은 `node_modules/stockfish/…/stockfish-19-lite-single.{js,wasm}`을 빌드 때 `public/engine/`로 복사(작은 Vite 플러그인), **대국 화면에 들어갈 때만** Worker로 로드 → 다른 화면 번들 영향 0.
+- 보드 색은 사이트 토큰(`--board-light`, `--board-dark`, 이미 global.css에 있음) 사용, 다크/라이트 자동.
+
+### 11.2 구조
+```mermaid
+flowchart LR
+  MDX[학습 문서 MDX] --> EX[ChessExample<br/>수순 재생]
+  MDX --> PZ[ChessPuzzle<br/>문서 속 문제]
+  EX --> BD[ChessBoard<br/>react-chessboard 래퍼]
+  PZ --> BD
+  TR[PuzzleTrainer 3b] --> BD
+  GAME[EngineGame 3c] --> BD
+  BD --> CJ[chess.js]
+  TR --> PJ[(Lichess 추출 JSON<br/>테마별 청크)]
+  GAME --> W[engine.ts<br/>UCI 래퍼] --> SF[[Stockfish Worker<br/>lite-single]]
+```
+```
+src/core/chess/
+├─ notation.ts       # "c4-f7:g" 화살표·"e4 d5" 강조 표기 파서, SAN 수순 → 위치 목록(chess.js)
+├─ puzzle.ts         # 퍼즐 정답 판정(메이트 수는 다른 메이트도 정답), 상대 응수 자동 진행
+├─ engine.ts         # Stockfish Worker 래퍼: init/newGame/bestMove(fen, level), 취소
+└─ levels.ts         # 난이도 → 엔진 설정, 퍼즐 레이팅 구간
+src/features/chess/
+├─ ChessBoard.tsx            # 공통 보드 (방향·화살표·강조·마지막 수·체크 표시)
+├─ learn/ChessExample.tsx    # MDX: fen|moves, arrows, highlight → ⏮ ◀ ▶ ⏭ + 클릭 가능한 기보
+├─ learn/ChessPuzzle.tsx     # MDX: 직접 두는 문제 (정답·힌트·정답 보기)
+├─ learn/docs.ts             # 문서 목록·영역 그룹·연습 링크 (스도쿠 docs.ts 패턴 재사용)
+├─ puzzles/PuzzleTrainer.tsx # 3b
+└─ play/EngineGame.tsx       # 3c
+src/content/chess/*.mdx      # 학습 문서
+scripts/extract-lichess-puzzles.ts   # 3b
+```
+- 스도쿠 학습 화면(목차·문서·연습 버튼·해시 앵커)을 **게임 공용 레이아웃으로 일반화**: `LearnLayout`(목차 그룹 지원) + 게임별 `docs.ts`. 스도쿠 쪽 동작은 그대로(테스트 유지).
+
+### 11.3 MDX 예제 표기 (스도쿠와 같은 방식)
+```mdx
+<ChessExample
+  label="이탈리안 게임 수순"
+  moves="e4 e5 Nf3 Nc6 Bc4 Bc5"
+  arrows="c4-f7:g c5-f2:b"
+>
+  초록은 백 비숍이 f7을, 파랑은 흑 비숍이 f2를 겨냥합니다.
+</ChessExample>
+
+<ChessPuzzle fen="r3k3/8/8/8/8/8/5PPP/6K1 b - - 0 1" solution="Ra1#" goal="한 수로 체크메이트">
+  킹 앞 폰이 길을 막고 있습니다. (백랭크 메이트)
+</ChessPuzzle>
+```
+```ts
+/**
+ * SAN 수순을 위치 목록으로 바꾼다. 불법 수가 있으면 예외 → 문서 렌더링 테스트에서 바로 드러남.
+ * @param moves 공백으로 나눈 SAN ("e4 e5 Nf3")
+ * @param fen 시작 위치 (생략 시 초기 배치)
+ */
+export function replay(moves: string, fen?: string): { fens: string[]; sans: string[]; lastMoves: [string, string][] }
+```
+- 화살표 색은 의미 3가지만: `g`(내 공격·계획, 초록) `b`(상대 쪽, 파랑) `r`(체크·위협, 빨강) — 가이드와 동일, 범례 표시.
+- 문서 속 문제는 **판에서 직접 둔다**: 틀리면 "다시", 맞으면 상대 응수 자동 → 끝나면 해설 공개. 힌트 1단계 = 모티프 이름, 2단계 = 움직일 기물 강조.
+
+### 11.4 학습 문서 (5개 영역, 13편)
+| 영역 | 문서 | 출처 |
+|---|---|---|
+| 기본 이론 | 1 기보와 보드 읽기 · 2 기물 가치와 교환 | 가이드 1·2장 |
+| 오프닝 | 3 오프닝 5원칙과 큰 갈래 · 4 백 오프닝 4가지 · 5 흑 오프닝 4가지 · 6 초보가 당하는 함정 | 가이드 3~7장 |
+| 전술 | 7 전술 입문과 포크 · 8 핀·스큐어·디스커버드 · 9 메이트 패턴 · 10 그 밖의 모티프 · 11 연습 문제 14개(직접 두기) | 가이드 8~14장 |
+| 전략 | 12 중반 전략 기초: 폰 구조(고립·중첩·통과 폰), 약한 칸·전초기지, 열린 파일, 좋은/나쁜 비숍, 계획 세우기 | **새로 작성** |
+| 엔드게임 | 13 엔드게임 기초: 기본 메이트(K+Q, K+R 대 K), 킹과 폰(대립·스퀘어 규칙), 룩 엔드게임 원칙(룩은 폰 뒤, 루세나·필리도르 개요) | **새로 작성** |
+- 가이드 15장(학습 순서)은 목록 화면 머리말과 11편 끝에 넣는다.
+- 가이드 문제 12 해설의 "흑은 나이트와 퀸을…"은 위치상 "백은"이 맞아 보여 **수정해 옮긴다**(원본 아티팩트는 건드리지 않음).
+- 각 문서 끝 "직접 풀어 보기": 3a에서는 문서 속 문제, 3b 이후 해당 테마 퍼즐(`/chess/puzzles?theme=fork`), 3c 이후 "엔진과 이 오프닝으로 두기"(`/chess/play?fen=…`).
+
+### 11.5 3b 퍼즐 트레이너
+- Lichess CSV(`PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,…`)에서 품질 필터(Popularity ≥ 80, NbPlays ≥ 1000, RD ≤ 80) 후 **학습 문서와 연결된 테마**(fork, pin, skewer, discoveredAttack, doubleCheck, backRankMate, smotheredMate, anastasiaMate, arabianMate, mateIn1, mateIn2, hangingPiece, deflection, attraction, endgame 계열 등 약 20개) × 4 레이팅 구간 × 30문제 ≈ 2,400문제, 테마별 JSON 청크(지연 로드).
+- 난이도 = 레이팅 구간: easy < 1200 · medium 1200–1600 · hard 1600–2000 · expert ≥ 2000.
+- Lichess 형식상 Moves의 **첫 수는 상대 수** → 자동으로 둔 뒤 사용자 차례. 메이트 테마는 다른 메이트 수도 정답 처리.
+- 기록: 테마별 정답률·연속 정답을 IndexedDB에 저장(Phase 4 대시보드 데이터).
+- ⚠ 세션 샌드박스는 `database.lichess.org` 접속이 막혀 있음 → 3b 시작 때 ① 환경 허용 요청(카드) 또는 ② GitHub Actions 수동 워크플로에서 내려받아 추출 결과를 PR로 올리는 방식 중 택1. ①이 단순, ②는 재현성(누구나 재생성 가능)이 장점.
+
+### 11.6 3c PC 대전
+- 색 선택(백/흑/무작위), 난이도 4단계, 되돌리기(내 수+엔진 수 한 쌍), 기권, 무승부 판정(chess.js), PGN 복사·저장, 진행 자동 저장(새로고침 후 이어 두기).
+```ts
+/** 난이도 → Stockfish 설정. Skill Level(0~20)과 생각 시간으로 조절 (UCI_Elo 하한 1320은 입문자에게 너무 강함) */
+export const ENGINE_LEVELS: Record<Difficulty, { skill: number; movetimeMs: number; depth?: number }> = {
+  easy:   { skill: 0,  movetimeMs: 100, depth: 1 },
+  medium: { skill: 5,  movetimeMs: 300 },
+  hard:   { skill: 12, movetimeMs: 700 },
+  expert: { skill: 20, movetimeMs: 1500 },
+}
+```
+- 선택 기능(시간 남으면): 대국 후 엔진 분석으로 "큰 실수(??)" 표시.
+
+### 11.7 PR 분할
+| PR | 범위 | 완료 기준 |
+|---|---|---|
+| 3a-1 | 보드·예제·문서 속 문제 컴포넌트, 학습 레이아웃 공용화, 문서 1~6 (기본 이론·오프닝) | 문서에서 수순 재생, 모든 수순 chess.js 검증 테스트 |
+| 3a-2 | 문서 7~11 (전술·메이트·연습 문제 14개) | 14문제 직접 풀이, 정답 판정 테스트 |
+| 3a-3 | 문서 12~13 (전략·엔드게임, 새 글) | 예제 검증, 사용자 검수 |
+| 3b | Lichess 추출 스크립트·퍼즐 트레이너·테마 연결 | 테마/난이도별 풀이·기록 |
+| 3c | Stockfish Worker·대국 화면·라이선스 고지 갱신 | 4단계 대국 완주, 엔진 파일 지연 로드 확인 |
+
+### 11.8 트레이드오프·리스크
+- react-chessboard는 문서 예제(정적)에도 쓰므로 무겁다 → 학습·퍼즐·대국 화면을 **라우트 단위 지연 로드**로 분리해 홈·스도쿠 번들에 영향 없게 함.
+- 전략·엔드게임은 가이드가 없어 내가 쓴 초안을 **사용자가 검수**(3a-3을 별도 PR로 둔 이유).
+- Stockfish GPL-3.0 → 저장소가 GPL-3.0이라 호환. THIRD_PARTY_NOTICES·라이선스 페이지에 엔진·소스 링크 추가.
+- Lichess 데이터는 CC0이지만 출처를 고지(예의 차원).
