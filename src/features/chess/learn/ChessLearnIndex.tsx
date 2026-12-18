@@ -19,7 +19,7 @@ export default function ChessLearnIndex() {
       <DocCardList base="/chess/learn" groups={CHESS_GROUPS} />
 
       <p className={styles.lead} style={{ marginTop: 'var(--space-6)' }}>
-        전술·메이트 패턴·연습 문제, 중반 전략, 엔드게임 문서는 이어서 추가됩니다.
+        중반 전략과 엔드게임 문서는 이어서 추가됩니다.
       </p>
     </>
   )

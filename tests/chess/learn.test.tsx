@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ChessExample } from '../../src/features/chess/learn/ChessExample'
 import { ChessPuzzle } from '../../src/features/chess/learn/ChessPuzzle'
 import { CHESS_DOCS, CHESS_GROUPS } from '../../src/features/chess/learn/docs'
+import { replay } from '../../src/core/chess/notation'
+import { judgeMove } from '../../src/core/chess/puzzle'
 import { routes } from '../../src/routes'
 
 /** 주어진 경로로 앱을 렌더링하고 라우터를 돌려준다. */
@@ -115,6 +117,24 @@ describe('체스 학습 문서', () => {
     await screen.findByRole('heading', { level: 1, name: doc.title })
     await waitFor(() => expect(document.querySelectorAll('figure')).toHaveLength(figures))
     expect(figures).toBeGreaterThan(0)
+  })
+
+  // 문서 속 모든 문제를 정답 수순대로 두면 판정이 끝까지 "정답" 으로 이어지는지 확인
+  it.each(CHESS_DOCS.map((d) => [d.slug, d] as const))('%s 문서의 문제는 정답 수순으로 풀린다', (_slug, doc) => {
+    const file = readFileSync(`${process.cwd()}/src/content/chess/${String(doc.no).padStart(2, '0')}-${doc.slug}.mdx`, 'utf8')
+    for (const tag of file.match(/<ChessPuzzle[^>]*>/g) ?? []) {
+      const attr = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1]
+      let fen = replay(attr('setup'), attr('fen')).fens.at(-1)!
+      const line = replay(attr('solution'), fen)
+      for (let ply = 0; ply < line.sans.length; ply += 2) {
+        const [from, to] = line.lastMoves[ply]
+        const verdict = judgeMove(fen, line.sans, ply, { from, to })
+        expect(verdict.kind, `${doc.slug} ${tag}`).toBe('correct')
+        if (verdict.kind !== 'correct') break
+        fen = verdict.reply?.fen ?? verdict.move.fen
+        expect(verdict.solved, tag).toBe(ply + 2 >= line.sans.length)
+      }
+    }
   })
 
   it('없는 문서는 404', async () => {
