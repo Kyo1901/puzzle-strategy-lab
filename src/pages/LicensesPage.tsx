@@ -31,6 +31,19 @@ export function LicensesPage() {
       </p>
       <p className={styles.note}>licenses.txt 는 빌드 결과물에만 포함되며 개발 서버에서는 열리지 않습니다.</p>
       </section>
+
+      <section className={styles.section}>
+      <h2>체스 엔진과 퍼즐 데이터</h2>
+      <p>
+        PC 대전에는 <a href="https://github.com/official-stockfish/Stockfish">Stockfish 19</a> 의 WASM 빌드(
+        <a href="https://github.com/nmrugg/stockfish.js">stockfish.js</a> 19.0.2, GPL-3.0)를 사용합니다. 엔진 파일은{' '}
+        <code>engine/</code> 폴더로 별도 배포되며 라이선스 전문은 <a href={`${import.meta.env.BASE_URL}engine/COPYING.txt`}>COPYING.txt</a>{' '}
+        에 있습니다.
+      </p>
+      <p>
+        테마 퍼즐은 <a href="https://database.lichess.org/#puzzles">Lichess 퍼즐 데이터베이스</a>(CC0)에서 골라 담았습니다.
+      </p>
+      </section>
     </>
   )
 }
