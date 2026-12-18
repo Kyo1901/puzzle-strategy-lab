@@ -1,0 +1,140 @@
+/* ───────── 체스 보드·학습 예제·문서 속 문제 ───────── */
+.board {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 0 var(--color-border), 0 8px 24px rgb(0 0 0 / 0.18);
+  touch-action: none;
+}
+
+.figure {
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.figLabel {
+  margin-bottom: var(--space-3);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.caption {
+  margin-top: var(--space-3);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.caption p { margin: var(--space-1) 0; }
+
+/* ── 수 넘기기 ── */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font: 500 0.85rem var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.stepper span { min-width: 4em; text-align: center; }
+
+.stepper button,
+.puzzleButtons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.stepper button { padding: 0; }
+.stepper button:disabled,
+.puzzleButtons button:disabled { opacity: 0.35; cursor: default; }
+
+/* ── 기보 (클릭하면 그 위치로) ── */
+.moveList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  max-width: 420px;
+  margin: var(--space-3) auto 0;
+  padding: 0;
+  list-style: none;
+  font: 500 0.85rem var(--font-mono);
+}
+
+.moveList li { display: inline-flex; align-items: center; }
+.moveNo { margin-right: 2px; color: var(--color-text-subtle); }
+
+.moveList button {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.moveList button:hover { background: var(--color-surface-2); }
+.moveList button[aria-current='step'] { background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+
+/* ── 범례 ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legendArrow { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+
+/* ── 문서 속 문제 ── */
+.goal { margin: 0 0 var(--space-3); font-size: 0.9rem; color: var(--color-text-muted); }
+.goal b { color: var(--color-text); }
+
+.puzzleBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  max-width: 420px;
+  margin: var(--space-3) auto 0;
+}
+
+.status { margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
+.status span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.wrong { color: var(--color-danger); }
+.right { color: var(--color-success, #16a34a); }
+.puzzleButtons { display: flex; gap: var(--space-2); }
+
+.hint {
+  max-width: 420px;
+  margin: var(--space-3) auto 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  font-size: 0.875rem;
+}
+
+.solution { font: 500 0.9rem var(--font-mono); color: var(--color-text); }
