@@ -5,7 +5,7 @@ import { BASE_MDX_COMPONENTS } from '../../../components/learn/mdxComponents'
 import { NotFoundPage } from '../../../pages/NotFoundPage'
 import { ChessExample } from './ChessExample'
 import { ChessPuzzle } from './ChessPuzzle'
-import { CHESS_DOCS, CHESS_GROUPS, findChessDoc } from './docs'
+import { CHESS_DOCS, CHESS_GROUPS, findChessDoc, practiceFor } from './docs'
 
 /** slug → 지연 로드 컴포넌트 (문서마다 별도 청크) */
 const CONTENT = Object.fromEntries(CHESS_DOCS.map((doc) => [doc.slug, lazy(doc.load)]))
@@ -30,7 +30,7 @@ export default function ChessLearnDoc({ slug }: { slug: string }) {
       eyebrow={`체스 학습 · ${doc.area} · ${doc.no}/${CHESS_DOCS.length}`}
       Content={CONTENT[doc.slug]}
       components={MDX_COMPONENTS}
-      practice={doc.practice}
+      practice={practiceFor(doc)}
     />
   )
 }

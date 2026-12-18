@@ -5,6 +5,7 @@
  */
 import type { MDXContent } from 'mdx/types'
 import type { DocGroup, LearnDocMeta, PracticeLink } from '../../../components/learn/LearnLayout'
+import { PUZZLE_THEMES, THEME_IDS } from '../../../core/chess/puzzleData'
 
 /** 체스 학습 영역 */
 export type ChessArea = '기본 이론' | '오프닝' | '전술' | '전략' | '엔드게임'
@@ -115,7 +116,10 @@ export const CHESS_DOCS: readonly ChessDoc[] = [
     area: '전술',
     title: '연습 문제 14개',
     summary: '판에서 직접 두는 전술·메이트 문제와 공부 순서',
-    practice: [],
+    practice: [
+      { label: '1수 메이트 퍼즐 (easy)', href: '/chess/puzzles?theme=mateIn1&difficulty=easy' },
+      { label: '포크 퍼즐 (easy)', href: '/chess/puzzles?theme=fork&difficulty=easy' },
+    ],
     load: () => import('../../../content/chess/11-practice.mdx'),
   },
   {
@@ -150,4 +154,16 @@ export const CHESS_GROUPS: readonly DocGroup<ChessDoc>[] = AREAS.map((area) => (
 /** slug → 문서 */
 export function findChessDoc(slug: string | undefined): ChessDoc | undefined {
   return CHESS_DOCS.find((doc) => doc.slug === slug)
+}
+
+/**
+ * 문서 끝 연습 링크: 문서에 적은 링크 + 이 문서와 연결된 퍼즐 테마 (core/chess/puzzleData 의 doc 필드)
+ * @param doc 문서
+ */
+export function practiceFor(doc: ChessDoc): PracticeLink[] {
+  const themes = THEME_IDS.filter((id) => PUZZLE_THEMES[id].doc === doc.slug).map((id) => ({
+    label: `${PUZZLE_THEMES[id].name} 퍼즐`,
+    href: `/chess/puzzles?theme=${id}`,
+  }))
+  return [...doc.practice, ...themes]
 }

@@ -34,14 +34,26 @@ export interface ChessPuzzleProps {
   label?: string
   /** 해설 (풀거나 정답 보기 후 공개) */
   children?: ReactNode
+  /** 풀었거나 정답을 본 순간 한 번 호출 (퍼즐 트레이너 기록용) */
+  onFinish?: (outcome: PuzzleOutcome) => void
 }
 
 type Status = 'playing' | 'wrong' | 'solved' | 'revealed'
 
+/** 문제 하나를 끝낸 결과 */
+export interface PuzzleOutcome {
+  /** 정답 보기 없이 풀었는가 */
+  solved: boolean
+  /** 틀린 수 횟수 */
+  mistakes: number
+  /** 쓴 힌트 단계 (0~2) */
+  hints: number
+}
+
 /**
  * 직접 두는 체스 문제
  */
-export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, label, children }: ChessPuzzleProps) {
+export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, label, children, onFinish }: ChessPuzzleProps) {
   // 시작 위치·정답 수순 검증 (불법 수면 예외 → 문서 테스트에서 드러남)
   const start = useMemo(() => replay(setup, startFen), [setup, startFen])
   const fen = start.fens.at(-1)!
@@ -63,6 +75,9 @@ export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, 
   const [hintLevel, setHintLevel] = useState(0)
   const [waiting, setWaiting] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // 기록용: 이번 시도에서 틀린 횟수·쓴 힌트 단계
+  const mistakes = useRef(0)
+  const hintsUsed = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const finished = status === 'solved' || status === 'revealed'
@@ -74,6 +89,7 @@ export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, 
     const verdict = judgeMove(position, line.sans, ply, { from, to }, alsoList)
     if (verdict.kind === 'illegal') return false
     if (verdict.kind === 'wrong') {
+      mistakes.current += 1
       setStatus('wrong')
       return false
     }
@@ -83,6 +99,7 @@ export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, 
     setHintLevel(0)
     if (verdict.solved) {
       setStatus('solved')
+      onFinish?.({ solved: true, mistakes: mistakes.current, hints: hintsUsed.current })
       return true
     }
     const { reply } = verdict
@@ -116,6 +133,7 @@ export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, 
     setPosition(line.fens.at(-1)!)
     setLastMove(line.lastMoves.at(-1))
     setStatus('revealed')
+    onFinish?.({ solved: false, mistakes: mistakes.current, hints: hintsUsed.current })
   }
 
   return (
@@ -150,7 +168,11 @@ export function ChessPuzzle({ fen: startFen, setup, also, solution, goal, hint, 
         </p>
         <div className={styles.puzzleButtons}>
           {!finished && (
-            <button type="button" onClick={() => setHintLevel((h) => Math.min(h + 1, 2))} disabled={hintLevel >= 2}>
+            <button type="button" onClick={() => {
+                const next = Math.min(hintLevel + 1, 2)
+                hintsUsed.current = Math.max(hintsUsed.current, next)
+                setHintLevel(next)
+              }} disabled={hintLevel >= 2}>
               <Lightbulb size={14} aria-hidden="true" /> 힌트
             </button>
           )}

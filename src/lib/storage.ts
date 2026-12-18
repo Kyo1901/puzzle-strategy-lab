@@ -77,3 +77,20 @@ export async function listRecords(game?: GameId): Promise<SolveRecord[]> {
     .filter((r): r is SolveRecord => r !== undefined && (game === undefined || r.game === game))
     .sort((a, b) => a.finishedAt - b.finishedAt)
 }
+
+/**
+ * 이름 붙은 값을 저장한다 (게임별 통계처럼 키 하나에 묶어 두는 데이터).
+ * @param key 저장 키 (예: chess:puzzle-stats)
+ * @param value 직렬화 가능한 값
+ */
+export function saveValue<V>(key: string, value: V): Promise<void> {
+  return set(`value:${key}`, value, getStore())
+}
+
+/**
+ * 이름 붙은 값을 불러온다.
+ * @returns 저장된 값, 없으면 undefined
+ */
+export function loadValue<V>(key: string): Promise<V | undefined> {
+  return get<V>(`value:${key}`, getStore())
+}
