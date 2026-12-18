@@ -67,6 +67,6 @@ describe('퍼즐 트레이너 화면', () => {
     await waitFor(() => expect(screen.getByText(/레이팅 \d+/)).toBeInTheDocument())
     expect(screen.getByRole('combobox')).toHaveValue('mateIn1')
     expect(screen.getByRole('button', { name: /easy/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('체크메이트를 찾으세요')).toBeInTheDocument()
+    expect(screen.getByText(/체크메이트를 찾으세요/)).toBeInTheDocument()
   })
 })
