@@ -1,7 +1,8 @@
-import { Navigate, Link, useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
+import { DocCardList } from '../../../components/learn/LearnLayout'
+import styles from '../../../components/learn/LearnLayout.module.css'
 import { TECHNIQUE_BY_ID, type TechniqueId } from '../../../core/sudoku/techniques'
 import { docForTechnique, SUDOKU_DOCS } from './docs'
-import styles from './Learn.module.css'
 
 /**
  * 스도쿠 학습 첫 화면: 문서 10편 목록.
@@ -24,20 +25,7 @@ export function SudokuLearnIndex() {
         <b>칸을 확정하는 것</b>과 <b>후보를 지우는 것</b> 두 가지뿐이며, 아래 문서는 쉬운 기법부터 차례로 다룹니다.
       </p>
 
-      <ol className={styles.docList}>
-        {SUDOKU_DOCS.map((doc) => (
-          <li key={doc.slug}>
-            <Link to={`/sudoku/learn/${doc.slug}`} className={styles.docCard}>
-              <span className={styles.docNo}>{doc.no}</span>
-              <span className={styles.docBody}>
-                <b>{doc.title}</b>
-                <span>{doc.summary}</span>
-              </span>
-              {doc.ladder && <span className={styles.ladderBadge}>{doc.ladder}단계</span>}
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <DocCardList base="/sudoku/learn" groups={[{ docs: SUDOKU_DOCS }]} badge={(doc) => (doc.ladder ? `${doc.ladder}단계` : undefined)} />
     </>
   )
 }
