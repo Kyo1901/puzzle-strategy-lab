@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "pool:sudoku": "tsx scripts/generate-sudoku-pool.ts",
-    "pool:sudoku-techniques": "tsx scripts/generate-sudoku-technique-pool.ts"
+    "pool:sudoku-techniques": "tsx scripts/generate-sudoku-technique-pool.ts",
+    "puzzles:extract": "tsx scripts/extract-lichess-puzzles.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

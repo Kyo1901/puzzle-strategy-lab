@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Puzzle } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { findGame } from '../core/games'
 import { DIFFICULTIES } from '../core/types'
@@ -22,6 +22,15 @@ export function GamePage() {
           <BookOpen size={14} aria-hidden="true" /> 전략·공식 문서 보기
         </Link>
       </section>
+
+      {game.id === 'chess' && (
+        <section className={styles.section}>
+          <h2>퍼즐</h2>
+          <Link to="/chess/puzzles" className={styles.chip}>
+            <Puzzle size={14} aria-hidden="true" /> 테마 퍼즐 풀기
+          </Link>
+        </section>
+      )}
 
       <section className={styles.section}>
         <h2>풀이</h2>

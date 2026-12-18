@@ -4,6 +4,7 @@
  */
 import { createHashRouter, type RouteObject } from 'react-router'
 import { Layout } from './components/Layout'
+import { ChessPuzzlesPage } from './pages/ChessPuzzlesPage'
 import { GamePage } from './pages/GamePage'
 import { HomePage } from './pages/HomePage'
 import { LearnPage } from './pages/LearnPage'
@@ -21,6 +22,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: 'stats', element: <StatsPage /> },
       { path: 'licenses', element: <LicensesPage /> },
+      { path: 'chess/puzzles', element: <ChessPuzzlesPage /> },
       { path: ':gameId', element: <GamePage /> },
       { path: ':gameId/learn', element: <LearnPage /> },
       { path: ':gameId/learn/:docId', element: <LearnPage /> },
