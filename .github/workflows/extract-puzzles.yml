@@ -1,0 +1,50 @@
+name: Extract Lichess puzzles
+
+# Lichess 퍼즐 DB(CC0)를 내려받아 트레이너용 문제를 테마별 JSON 으로 뽑는다 (plan.md 11.5).
+# - phase3b-* 브랜치에서 추출 스크립트가 바뀌면 자동 실행 → 결과를 같은 브랜치에 커밋
+# - 수동 실행(main)이면 data/lichess-puzzles-<run> 브랜치로 올려 PR 로 검토
+on:
+  workflow_dispatch:
+  push:
+    branches: ['phase3b-*']
+    paths:
+      - scripts/extract-lichess-puzzles.ts
+      - src/core/chess/puzzleData.ts
+      - .github/workflows/extract-puzzles.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extract-puzzles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 내려받기 + 추출
+        run: |
+          set -o pipefail
+          curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | npm run -s puzzles:extract
+      - name: 결과 검증 (모든 수 합법·개수)
+        run: npx vitest run tests/chess/puzzleData.test.ts
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/chess-puzzles
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "data: Lichess 퍼즐 추출 (run ${{ github.run_id }})"
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            git push origin HEAD:refs/heads/data/lichess-puzzles-${{ github.run_id }}
+          else
+            git push origin HEAD:${{ github.ref_name }}
+          fi
