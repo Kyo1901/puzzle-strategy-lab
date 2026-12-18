@@ -118,6 +118,24 @@ export const CHESS_DOCS: readonly ChessDoc[] = [
     practice: [],
     load: () => import('../../../content/chess/11-practice.mdx'),
   },
+  {
+    slug: 'strategy',
+    no: 12,
+    area: '전략',
+    title: '중반 전략 기초',
+    summary: '폰 구조, 약한 칸과 전초기지, 열린 파일, 좋은·나쁜 비숍, 계획 세우기',
+    practice: [],
+    load: () => import('../../../content/chess/12-strategy.mdx'),
+  },
+  {
+    slug: 'endgame',
+    no: 13,
+    area: '엔드게임',
+    title: '엔드게임 기초',
+    summary: '킹+퀸·킹+룩 메이트, 대립, 스퀘어 규칙, 루세나·필리도르',
+    practice: [],
+    load: () => import('../../../content/chess/13-endgame.mdx'),
+  },
 ]
 
 /** 영역 순서 */
