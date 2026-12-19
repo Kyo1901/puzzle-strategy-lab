@@ -10,8 +10,9 @@ import { Link } from 'react-router'
 import { StockfishEngine } from '../../../core/chess/engine'
 import { ENGINE_LEVELS } from '../../../core/chess/levels'
 import { DIFFICULTIES, type Difficulty } from '../../../core/types'
-import { clearProgress, loadProgress, loadValue, saveProgress, saveValue } from '../../../lib/storage'
+import { clearProgress, loadProgress, saveProgress } from '../../../lib/storage'
 import { ChessBoard } from '../ChessBoard'
+import { appendGameResult, type GameResult } from './gameResults'
 import { rebuild, takeBack, toPgn, viewOf, type Outcome, type SavedGame, type Side } from './gameState'
 import styles from './Play.module.css'
 
@@ -23,16 +24,6 @@ export interface GameEngine {
   dispose(): void
 }
 
-/** 끝난 대국 기록 (Phase 4 대시보드용) */
-export interface GameResult {
-  difficulty: Difficulty
-  color: Side
-  result: 'win' | 'loss' | 'draw'
-  moves: number
-  finishedAt: number
-}
-
-const RESULTS_KEY = 'chess:game-results'
 
 /** 결과 문구 */
 function outcomeText(outcome: Outcome, color: Side): string {
@@ -94,7 +85,7 @@ export default function EngineGame({
         moves: game.moves.length,
         finishedAt: Date.now(),
       }
-      void loadValue<GameResult[]>(RESULTS_KEY).then((list) => saveValue(RESULTS_KEY, [...(list ?? []), result]))
+      void appendGameResult(result)
     }
   }, [game, view, difficulty])
 
