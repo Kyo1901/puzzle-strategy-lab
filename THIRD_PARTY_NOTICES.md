@@ -12,6 +12,22 @@
 | idb-keyval | Copyright 2016, Jake Archibald | Apache-2.0 | https://github.com/jakearchibald/idb-keyval |
 | Zustand | Copyright (c) 2019 Paul Henschel | MIT | https://github.com/pmndrs/zustand |
 | Lucide (lucide-react) | Copyright (c) Lucide Contributors | ISC | https://github.com/lucide-icons/lucide |
+| chess.js | Copyright (c) 2025, Jeff Hlywa | BSD-2-Clause | https://github.com/jhlywa/chess.js |
+| react-chessboard | Copyright (c) 2022 Ryan Gregory | MIT | https://github.com/Clariity/react-chessboard |
+
+## 체스 엔진 (사이트에 포함, 별도 파일)
+
+| 이름 | 저작권 | 라이선스 | 소스 |
+|---|---|---|---|
+| Stockfish 19 (stockfish.js 19.0.2, lite single-threaded WASM) | Copyright (C) The Stockfish developers (see AUTHORS); WASM 빌드: Nathan Rugg | GPL-3.0 | https://github.com/official-stockfish/Stockfish , https://github.com/nmrugg/stockfish.js |
+
+엔진은 번들과 별도로 `engine/stockfish-19-lite-single.{js,wasm}` 로 배포되며, 같은 폴더의 `engine/COPYING.txt` 에 GPL-3.0 전문을 함께 둡니다. 엔진은 대국 화면에서만 Web Worker 로 불러옵니다.
+
+## 데이터
+
+| 이름 | 라이선스 | 소스 |
+|---|---|---|
+| Lichess 퍼즐 데이터베이스 (추출본 `src/data/chess-puzzles/`) | CC0 1.0 | https://database.lichess.org/#puzzles |
 
 ## 폰트 (사이트에 포함)
 
@@ -21,17 +37,6 @@
 | JetBrains Mono (@fontsource-variable/jetbrains-mono) | Copyright 2020 The JetBrains Mono Project Authors | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono |
 
 폰트 CSS 는 빌드 라이선스 자동 수집(`licenses.txt`) 대상에서 빠질 수 있어 이 표로 고지합니다.
-
-## 이후 단계에서 추가 예정
-
-각 단계 PR에서 실제로 도입할 때 이 표로 옮깁니다.
-
-| 이름 | 라이선스 | 소스 | 단계 |
-|---|---|---|---|
-| Stockfish (WASM) | GPL-3.0 | https://github.com/official-stockfish/Stockfish | Phase 3c |
-| chess.js | BSD-2-Clause | https://github.com/jhlywa/chess.js | Phase 3 |
-| react-chessboard | MIT | https://github.com/Clariity/react-chessboard | Phase 3 |
-| Lichess puzzle database | CC0 | https://database.lichess.org/ | Phase 3b |
 
 ## 개발 도구 (사이트에 포함되지 않음)
 

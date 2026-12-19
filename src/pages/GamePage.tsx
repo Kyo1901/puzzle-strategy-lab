@@ -33,7 +33,7 @@ export function GamePage() {
       )}
 
       <section className={styles.section}>
-        <h2>풀이</h2>
+        <h2>{game.id === 'chess' ? 'PC와 대전' : '풀이'}</h2>
         <ul className={styles.chips}>
           {DIFFICULTIES.map((d) => (
             <li key={d}>

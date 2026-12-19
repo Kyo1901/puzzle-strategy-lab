@@ -1,0 +1,72 @@
+/* ───────── 체스 PC 대전 ───────── */
+.eyebrow { margin: 0 0 var(--space-2); font: 500 0.75rem var(--font-mono); letter-spacing: 0.06em; color: var(--color-accent); }
+.title { margin: 0 0 var(--space-3); font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 800; }
+
+.levels { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+
+.levels a {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.levels a:hover { text-decoration: none; color: var(--color-text); }
+.levels a[aria-current='page'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 600; }
+
+.setup { max-width: 520px; padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.setup h2 { margin: 0 0 var(--space-3); font-size: 1.05rem; }
+.colorButtons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.colorButtons button,
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.colorButtons button:hover,
+.actions button:hover:not(:disabled) { border-color: var(--color-text-subtle); }
+.actions button:disabled { opacity: 0.4; cursor: default; }
+.actions .primary { border-color: transparent; background: var(--color-accent-strong); color: #fff; font-weight: 600; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(220px, 300px); gap: var(--space-6); align-items: start; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+.boardCol > div { max-width: 520px; }
+
+.panel { display: grid; gap: var(--space-3); }
+.status { margin: 0; font-weight: 600; }
+.result { margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+.notice { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); }
+
+.moves {
+  max-height: 280px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  list-style: none;
+  font: 500 0.85rem var(--font-mono);
+}
+
+.moves:empty::before { content: '아직 둔 수가 없습니다'; color: var(--color-text-subtle); font-family: inherit; }
+.moves li { display: grid; grid-template-columns: 2.5em 1fr 1fr; padding: 2px 4px; }
+.moves li span:first-child { color: var(--color-text-subtle); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hint { margin: 0; font-size: 0.8rem; color: var(--color-text-subtle); }

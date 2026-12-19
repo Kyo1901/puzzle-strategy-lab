@@ -26,6 +26,7 @@
     "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7",
+    "stockfish": "^19.0.2",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

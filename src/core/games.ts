@@ -27,7 +27,7 @@ export const GAMES: readonly GameInfo[] = [
     name: '체스',
     summary: '기본 이론·오프닝·전술·전략·엔드게임 학습, 테마 퍼즐, PC 대전.',
     phase: 'Phase 3',
-    available: false,
+    available: true,
   },
   {
     id: 'kakuro',
