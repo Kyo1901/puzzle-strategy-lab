@@ -100,6 +100,7 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
         durationMs: s.elapsedMs,
         hintsUsed: s.hintsUsed,
         finishedAt: Date.now(),
+        techniques: [...s.puzzle.techniques],
       })
       void clearProgress('sudoku')
       return

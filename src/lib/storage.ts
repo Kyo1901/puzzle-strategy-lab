@@ -15,6 +15,11 @@ export interface SolveRecord {
   hintsUsed: number
   /** 완료 시각 (epoch ms) */
   finishedAt: number
+  /**
+   * 이 문제를 논리로 풀 때 필요한 기법 id (스도쿠: puzzle.techniques 복사).
+   * Phase 4 이전 기록에는 없다.
+   */
+  techniques?: string[]
 }
 
 const DB_NAME = 'puzzle-strategy-lab'

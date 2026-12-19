@@ -95,6 +95,9 @@ describe('스도쿠 게임 스토어', () => {
     expect(game().status).toBe('solved')
     expect(game().values).toEqual(solution)
     await waitFor(async () => expect((await listRecords('sudoku')).length).toBeGreaterThan(0))
+    // Phase 4: 기록에 문제의 사용 기법이 함께 남는다
+    const last = (await listRecords('sudoku')).at(-1)
+    expect(last?.techniques).toEqual(game().puzzle?.techniques)
   })
 
   it('진행 상태를 저장하고 이어서 풀 수 있다', async () => {

@@ -116,7 +116,7 @@ function PuzzleRun({ theme, difficulty, onStats }: { theme: PuzzleTheme; difficu
   function handleFinish(outcome: PuzzleOutcome) {
     if (finished) return
     setFinished(true)
-    recordOutcome(theme, outcome).then(onStats)
+    recordOutcome(theme, outcome, { id: puzzle?.id ?? '', difficulty }).then(onStats)
   }
 
   function next() {
