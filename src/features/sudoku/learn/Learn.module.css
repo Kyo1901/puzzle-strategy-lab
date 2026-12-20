@@ -225,3 +225,23 @@
 .chainStrong .rail { width: 10px; border-left: 3px solid var(--color-accent); border-right: 3px solid var(--color-accent); }
 .chainWeak .rail { width: 0; border-left: 3px dashed var(--color-text-subtle); }
 
+
+/* ── 풀이 재생기 (plan.md 13.3) ── */
+.replay:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.replayHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); font-size: 0.9rem; }
+.replayHead span { color: var(--color-text-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-3); }
+.chips button { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.chips button span { font-family: var(--font-mono); color: var(--color-text-subtle); }
+.chips button[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-text); font-weight: 600; }
+.mini { font-size: 10px; text-anchor: middle; dominant-baseline: central; fill: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.replayControls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-3); }
+.replayControls button { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.replayControls button:disabled { opacity: 0.35; cursor: default; }
+.replayControls input[type='range'] { flex: 1; min-width: 140px; accent-color: var(--color-accent); }
+.replayPanel { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); min-height: 6.5em; }
+.replayPanel p { margin: 0 0 4px; }
+.replayStep { display: flex; gap: var(--space-3); align-items: baseline; font-weight: 600; }
+.replayStep span { font-family: var(--font-mono); color: var(--color-text-subtle); font-weight: 400; font-size: 0.85rem; }
+.replayMeta { color: var(--color-text-muted); font-size: 0.85rem; font-family: var(--font-mono); }
+.replayLink { opacity: 0.6; }

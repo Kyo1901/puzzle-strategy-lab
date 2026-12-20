@@ -12,6 +12,7 @@ import { LicensesPage } from './pages/LicensesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlayPage } from './pages/PlayPage'
 import { StatsPage } from './pages/StatsPage'
+import { SudokuReplayPage } from './pages/SudokuReplayPage'
 
 /** 라우트 트리 (테스트에서 메모리 라우터로 재사용) */
 export const routes: RouteObject[] = [
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
       { path: 'stats', element: <StatsPage /> },
       { path: 'licenses', element: <LicensesPage /> },
       { path: 'chess/puzzles', element: <ChessPuzzlesPage /> },
+      { path: 'sudoku/replay', element: <SudokuReplayPage /> },
       { path: ':gameId', element: <GamePage /> },
       { path: ':gameId/learn', element: <LearnPage /> },
       { path: ':gameId/learn/:docId', element: <LearnPage /> },

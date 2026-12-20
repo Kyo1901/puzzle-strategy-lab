@@ -119,6 +119,11 @@ export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty
             <button type="button" className={styles.primary} onClick={newPuzzle}>
               새 퍼즐
             </button>
+            {puzzle && (
+              <Link className={styles.replayLink} to={`/sudoku/replay?p=${puzzle.givens}`}>
+                풀이 과정 다시 보기
+              </Link>
+            )}
           </div>
         ) : (
           <>
