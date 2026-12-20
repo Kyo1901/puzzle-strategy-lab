@@ -1,3 +1,5 @@
+/* 홈·게임 허브·안내 화면 (plan.md 15.4): 카드 대신 괘선과 여백으로 나눈다 */
+
 /* ── 공통 텍스트 ── */
 .title {
   margin: 0 0 var(--space-3);
@@ -5,24 +7,17 @@
   font-weight: 800;
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
 .lead {
   margin: 0;
+  max-width: 34em;
   color: var(--color-text-muted);
-  font-size: 1.075rem;
+  font-size: 1.1rem;
 }
 
 .note {
+  margin: 0;
   color: var(--color-text-subtle);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .section {
@@ -30,140 +25,219 @@
 }
 
 .section h2 {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   margin: 0 0 var(--space-3);
 }
 
-/* ── 홈 히어로 ── */
-.hero {
-  margin-bottom: var(--space-7);
-  max-width: 640px;
+.sectionTitle {
+  margin: 0 0 var(--space-2);
+  font-size: 1.75rem;
+  font-weight: 600;
 }
 
-/* ── 게임 카드 ── */
-.cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-5);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: inherit;
-  overflow: hidden;
-  transition:
-    transform var(--duration) var(--ease),
-    border-color var(--duration) var(--ease),
-    box-shadow var(--duration) var(--ease);
-}
-
-.card:hover {
-  text-decoration: none;
-  transform: translateY(-2px);
-  border-color: var(--color-text-subtle);
-  box-shadow: var(--shadow-card);
-}
-
-.preview {
-  padding: var(--space-5) var(--space-6);
-  background: var(--color-surface-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.preview > * {
-  max-width: 200px;
-  margin: 0 auto;
-}
-
-.cardBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  flex: 1;
-}
-
-.cardHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.cardBody h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.cardBody p {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.92rem;
-  flex: 1;
-}
-
-.badge {
-  padding: 2px var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--color-text-subtle);
-  white-space: nowrap;
+.subTitle {
+  margin: var(--space-5) 0 var(--space-1);
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .more {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: var(--space-2);
-  font-size: 0.88rem;
+  margin: var(--space-3) 0 0;
   font-weight: 600;
-  color: var(--color-accent);
 }
 
-/* ── 난이도 선택 ── */
-.chips {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+/* ── 홈 히어로: 왼쪽 글, 오른쪽 판 ── */
+.hero {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-7);
+  margin-bottom: var(--space-7);
 }
 
-.chip {
-  display: inline-block;
-  padding: 6px var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  flex: 1 1 320px;
+  max-width: 460px;
 }
 
-.chip:hover {
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.heroAction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 진행 판을 읽는 동안 높이를 맞춰 아래 내용이 밀리지 않게 */
+.heroActionPlaceholder {
+  min-height: 80px;
+}
+
+.heroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  font-weight: 600;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius);
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
+
+.primaryButton:hover {
   text-decoration: none;
-  border-color: var(--color-accent);
+  filter: brightness(1.12);
+}
+
+/* ── 홈 목차 ── */
+.toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tocRow {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 220px;
+  align-items: baseline;
+  gap: var(--space-5);
+  padding: var(--space-5) 0;
+  border-top: 1.5px dashed var(--color-border);
+}
+
+.tocName {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.tocName a {
+  color: var(--color-text);
+}
+
+.tocText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tocText p {
+  margin: 0;
+}
+
+.tocLinks {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-5);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .tocRow {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .tocLinks {
+    justify-content: flex-start;
+  }
+}
+
+/* ── 게임 허브 ── */
+.hubHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1.5px solid var(--color-rule);
+}
+
+.hubPreview {
+  flex: 0 0 144px;
+}
+
+.hubColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: var(--space-7);
+}
+
+/* 괘선 목록: 문서·난이도 줄 */
+.ruledList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ruledRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-height: 48px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.ruledRow:hover {
+  text-decoration: none;
   background: var(--color-accent-soft);
+}
+
+.rowNo {
+  min-width: 1.5em;
+  font-family: var(--font-display);
+  color: var(--color-text-subtle);
+}
+
+.rowMain {
+  flex: 1;
+  font-weight: 500;
+}
+
+.rowEn {
+  margin-left: var(--space-1);
+  color: var(--color-text-subtle);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.rowMeta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .hubPreview {
+    display: none;
+  }
 }
 
 /* ── 안내 패널 ── */
 .panel {
-  padding: var(--space-6);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  padding: var(--space-6) 0;
+  border-top: 1.5px solid var(--color-rule);
 }
 
 .panel h1 {

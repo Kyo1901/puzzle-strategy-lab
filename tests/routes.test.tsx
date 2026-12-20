@@ -10,19 +10,24 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it('홈에 게임 카드를 표시한다', () => {
+  it('홈에 목차와 바로가기를 표시한다', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('퍼즐·전략 게임 학습실')
-    // 카드 전체가 링크이며 게임 상세로 이동한다
-    expect(screen.getByRole('heading', { level: 2, name: '체스' }).closest('a')).toHaveAttribute('href', '/chess')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/판을 읽는\s*연습장/)
+    // 목차 줄: 게임 이름이 허브로, 바로가기가 학습·퍼즐로 이동한다
+    expect(screen.getByRole('heading', { level: 3, name: '체스' }).querySelector('a')).toHaveAttribute('href', '/chess')
+    const chessLinks = screen.getByRole('navigation', { name: '체스 바로가기' })
+    expect(chessLinks.querySelector('a[href="/chess/puzzles"]')).toHaveTextContent('퍼즐')
     // 헤더 내비게이션 링크
-    expect(screen.getByRole('link', { name: '체스' })).toHaveAttribute('href', '/chess')
+    const nav = screen.getByRole('navigation', { name: '주 메뉴' })
+    expect(nav.querySelector('a[href="/chess"]')).toHaveTextContent('체스')
   })
 
   it('게임 페이지에 난이도 링크를 표시한다', () => {
     renderAt('/sudoku')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('스도쿠')
-    expect(screen.getByRole('link', { name: 'expert' })).toHaveAttribute('href', '/sudoku/play/expert')
+    // 난이도는 한국어 이름과 영문 id 를 함께 표시한다
+    expect(screen.getByRole('link', { name: /최강\s*expert/ })).toHaveAttribute('href', '/sudoku/play/expert')
+    expect(screen.getByRole('link', { name: '문서 10편 전체 보기' })).toHaveAttribute('href', '/sudoku/learn')
   })
 
   it('알 수 없는 게임·난이도는 404 화면을 표시한다', () => {

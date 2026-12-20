@@ -22,8 +22,7 @@ const CHESS_PIECES: Record<number, [string, 'w' | 'b']> = {
 }
 
 /**
- * 홈 카드용 정적 보드 미리보기.
- * Phase 2·3 에서 실제 보드 컴포넌트가 생기면 그 축소 렌더로 교체한다.
+ * 게임 허브 머리의 작은 정적 보드 미리보기 (plan.md 15.4).
  * @param props.game 게임 id
  */
 export function MiniPreview({ game }: { game: GameId }) {

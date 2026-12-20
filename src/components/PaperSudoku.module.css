@@ -1,0 +1,46 @@
+/* 종이 위 스도쿠 판 (plan.md 15.4) */
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: min(100%, 432px);
+  aspect-ratio: 1;
+  border: 2.5px solid var(--color-rule);
+  background: var(--color-surface);
+  user-select: none;
+}
+
+.board > span {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3.2vw, 1.5rem);
+  line-height: 1;
+}
+
+.board > span:nth-child(9n) {
+  border-right: none;
+}
+
+.board > span:nth-child(n + 73) {
+  border-bottom: none;
+}
+
+.board > span[data-edge-right] {
+  border-right: 2px solid var(--color-rule);
+}
+
+.board > span[data-edge-bottom] {
+  border-bottom: 2px solid var(--color-rule);
+}
+
+.given {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ink {
+  font-weight: 400;
+  color: var(--color-accent);
+}

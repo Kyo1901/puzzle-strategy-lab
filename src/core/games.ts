@@ -7,7 +7,7 @@ export interface GameInfo {
   name: string
   /** 한 줄 소개 */
   summary: string
-  /** 구현 단계 (plan.md Phase 번호) */
+  /** 구현 단계 (plan.md Phase 번호). 화면에는 표시하지 않는다(plan.md 15.4). */
   phase: string
   /** 현재 사용 가능 여부 */
   available: boolean
@@ -18,21 +18,21 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'sudoku',
     name: '스도쿠',
-    summary: '싱글부터 X-Wing까지, 기법 단위로 배우고 난이도별로 풉니다.',
+    summary: '싱글에서 XY-윙까지, 기법 하나에 문서 하나. 막히면 힌트가 세 단계로 다음 수를 알려 줍니다.',
     phase: 'Phase 2',
     available: true,
   },
   {
     id: 'chess',
     name: '체스',
-    summary: '기본 이론·오프닝·전술·전략·엔드게임 학습, 테마 퍼즐, PC 대전.',
+    summary: '기본 이론, 오프닝, 전술, 전략, 엔드게임을 읽고 테마 퍼즐과 PC 대전으로 확인합니다.',
     phase: 'Phase 3',
     available: true,
   },
   {
     id: 'kakuro',
     name: '가쿠로',
-    summary: '합만 주어지는 숫자 퍼즐. 조합표와 기법 사다리로 추측 없이 풉니다.',
+    summary: '합만 주어지는 숫자 퍼즐. 조합표와 기법 사다리로 추측 없이 칸을 좁혀 갑니다.',
     phase: 'Phase 5',
     available: true,
   },
