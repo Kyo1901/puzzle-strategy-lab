@@ -1,6 +1,7 @@
-import { PartyPopper, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { DIFFICULTY_NAME } from '../../core/difficulty'
 import type { Difficulty } from '../../core/types'
 import { formatTime } from '../sudoku/gameActions'
 import styles from '../sudoku/Sudoku.module.css'
@@ -79,7 +80,7 @@ export function KakuroPlay({ difficulty }: { difficulty: Difficulty }) {
 
       <aside className={styles.side}>
         <div className={styles.meta}>
-          <span className={styles.badge}>{difficulty}</span>
+          <span className={styles.badge}>{DIFFICULTY_NAME[difficulty]}</span>
           {puzzle && <span className={styles.badge}>{puzzle.id}</span>}
           <span className={styles.timer} aria-label="경과 시간">
             {formatTime(elapsedMs)}
@@ -89,10 +90,9 @@ export function KakuroPlay({ difficulty }: { difficulty: Difficulty }) {
 
         {status === 'solved' ? (
           <div className={`${styles.panelBox} ${styles.solvedBox}`}>
-            <PartyPopper size={22} />
-            <h2 className={styles.panelTitle}>완료!</h2>
+            <h2 className={styles.panelTitle}>완료</h2>
             <p>
-              {formatTime(elapsedMs)} · 힌트 {hintsUsed}회{puzzle && ` · 사용 기법 ${puzzle.techniques.length}종`}
+              {formatTime(elapsedMs)}, 힌트 {hintsUsed}회{puzzle && `, 사용 기법 ${puzzle.techniques.length}종`}
             </p>
             <button type="button" className={styles.primary} onClick={newPuzzle}>
               다음 문제
