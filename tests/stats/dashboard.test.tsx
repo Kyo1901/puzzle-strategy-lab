@@ -56,7 +56,7 @@ describe('기록 대시보드', () => {
 
     // 스도쿠 표 + 기법 숙련도
     const table = screen.getByRole('table', { name: '난이도별 기록' })
-    const easyRow = within(table).getByRole('row', { name: /^easy/ })
+    const easyRow = within(table).getByRole('row', { name: /^입문 \(easy\)/ })
     expect(easyRow).toHaveTextContent('2')
     expect(easyRow).toHaveTextContent('1:30') // 최고 기록
     const mastery = screen.getByRole('list', { name: '기법별 힌트 없이 푼 비율' })
@@ -88,7 +88,7 @@ describe('기록 대시보드', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '최근 4주' }))
     expect(sudokuTile.nextElementSibling).toHaveTextContent('1')
-    expect(within(screen.getByRole('table', { name: '난이도별 기록' })).getByRole('row', { name: /^easy/ })).toHaveTextContent('2:00')
+    expect(within(screen.getByRole('table', { name: '난이도별 기록' })).getByRole('row', { name: /^입문 \(easy\)/ })).toHaveTextContent('2:00')
 
     fireEvent.click(screen.getByRole('button', { name: '전체' }))
     expect(sudokuTile.nextElementSibling).toHaveTextContent('3')
@@ -105,8 +105,8 @@ describe('기록 대시보드', () => {
     const chart = screen.getByRole('group', { name: /스도쿠 풀이 시간 중앙값/ })
     fireEvent.keyDown(chart, { key: 'ArrowLeft' })
     expect(within(chart).getByRole('status')).toHaveTextContent(/12\/14 주/)
-    fireEvent.click(screen.getByRole('button', { name: 'hard' }))
-    expect(screen.getByRole('button', { name: 'hard' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: '중급' }))
+    expect(screen.getByRole('button', { name: '중급' })).toHaveAttribute('aria-pressed', 'false')
 
     // 표 보기
     const toggles = screen.getAllByRole('button', { name: '표' })
@@ -145,7 +145,7 @@ describe('기록 대시보드', () => {
     renderDashboard()
     expect((await screen.findByText('가쿠로 완료')).nextElementSibling).toHaveTextContent('2')
     const section = screen.getByRole('region', { name: '가쿠로' })
-    expect(within(section).getByRole('row', { name: /^medium/ })).toHaveTextContent('4:00')
+    expect(within(section).getByRole('row', { name: /^초급 \(medium\)/ })).toHaveTextContent('4:00')
     const mastery = within(section).getByRole('list', { name: '가쿠로 기법별 힌트 없이 푼 비율' })
     expect(within(mastery).getAllByRole('listitem')).toHaveLength(4)
     expect(within(mastery).getAllByRole('link', { name: '연습' })[0]).toHaveAttribute('href', '/kakuro/play/easy')

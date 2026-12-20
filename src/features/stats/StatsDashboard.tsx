@@ -7,6 +7,7 @@ import { Download, RotateCcw, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import { ENGINE_LEVELS } from '../../core/chess/levels'
+import { DIFFICULTY_NAME, difficultyLabel } from '../../core/difficulty'
 import { K_TECHNIQUE_BY_ID } from '../../core/kakuro/techniques'
 import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
 import { DIFFICULTIES, type Difficulty } from '../../core/types'
@@ -116,7 +117,6 @@ export default function StatsDashboard({ now }: { now?: number }) {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>Stats</p>
         <h1>풀이 기록</h1>
         <p className={styles.lead}>이 브라우저에 저장된 스도쿠·가쿠로·체스 기록입니다. 다른 기기로 옮기려면 아래에서 내보내기를 쓰세요.</p>
       </header>
@@ -317,7 +317,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
               hasSudokuTrend ? (
                 <LineChart
                   label="주별 난이도별 스도쿠 풀이 시간 중앙값"
-                  series={DIFFICULTIES.map((d) => ({ key: d, label: d, ...DIFFICULTY_LINE[d], points: view.sudokuTrend[d] }))}
+                  series={DIFFICULTIES.map((d) => ({ key: d, label: DIFFICULTY_NAME[d], ...DIFFICULTY_LINE[d], points: view.sudokuTrend[d] }))}
                   yMax={sudokuAxis.yMax}
                   yTicks={sudokuAxis.ticks}
                   format={(v) => formatDuration(v)}
@@ -392,7 +392,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
             )}
             {view.untagged > 0 && <p className={styles.note}>기법 정보가 없는 예전 기록 {view.untagged}건은 숙련도에서 빠집니다.</p>}
             <p className={styles.note}>
-              <Link to="/sudoku/learn">기법 사다리 지도에서 보기 →</Link>
+              <Link to="/sudoku/learn">기법 사다리 지도에서 보기</Link>
             </p>
           </>
         )}
@@ -435,7 +435,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
             <dl className={styles.miniTiles}>
               {DIFFICULTIES.map((d) => (
                 <div key={d}>
-                  <dt>{d}</dt>
+                  <dt>{difficultyLabel(d)}</dt>
                   <dd>{formatPercent(view.puzzleDiff[d].rate)}</dd>
                   <dd className={styles.tileSub}>{view.puzzleDiff[d].attempts}문제</dd>
                 </div>
@@ -455,7 +455,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
               }))}
             />
             <p className={styles.note}>
-              <Link to="/chess/learn">체스 학습 지도에서 보기 →</Link>
+              <Link to="/chess/learn">체스 학습 지도에서 보기</Link>
             </p>
             {weak.size > 0 && <p className={styles.note}>강조된 테마는 정답률이 낮은 순서로 고른 복습 추천입니다 ({WEAK_MIN_ATTEMPTS}문제 이상 시도한 테마).</p>}
           </>
