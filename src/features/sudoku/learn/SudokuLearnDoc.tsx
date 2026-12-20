@@ -7,12 +7,13 @@ import { CandidateCells } from './CandidateCells'
 import { ChainView } from './ChainView'
 import { findDoc, practiceHref, SUDOKU_DOCS } from './docs'
 import { ExampleBoard } from './ExampleBoard'
+import { SolveReplay } from './SolveReplay'
 
 /** slug → 지연 로드 컴포넌트 (문서마다 별도 청크) */
 const CONTENT = Object.fromEntries(SUDOKU_DOCS.map((doc) => [doc.slug, lazy(doc.load)]))
 
 /** 스도쿠 MDX 에서 쓸 수 있는 컴포넌트 */
-const MDX_COMPONENTS: MDXComponents = { ...BASE_MDX_COMPONENTS, ExampleBoard, CandidateCells, ChainView }
+const MDX_COMPONENTS: MDXComponents = { ...BASE_MDX_COMPONENTS, ExampleBoard, CandidateCells, ChainView, SolveReplay }
 
 /** 스도쿠는 묶음 없이 평평한 목차 */
 const GROUPS = [{ docs: SUDOKU_DOCS }]

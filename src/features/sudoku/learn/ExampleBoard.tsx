@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { colOf, rowOf } from '../../../core/sudoku/grid'
+import { center, PAD, SIZE, VIEW } from './boardGeometry'
+import { Axis, GridLines } from './BoardParts'
 import styles from './Learn.module.css'
 import { parseAreas, parseBoxes, parseLinks, parseMarks, type CellMark } from './notation'
 
@@ -36,13 +38,6 @@ export interface ExampleBoardProps {
   children?: ReactNode
 }
 
-/** 칸 한 변 길이와 좌표 여백 (축 번호 자리) */
-const SIZE = 40
-const PAD = 26
-const VIEW = PAD + SIZE * 9 + 6
-
-/** 칸 중심 좌표 */
-const center = (cell: number) => ({ x: PAD + colOf(cell) * SIZE + SIZE / 2, y: PAD + rowOf(cell) * SIZE + SIZE / 2 })
 
 
 /**
@@ -160,36 +155,6 @@ export function ExampleBoard(props: ExampleBoardProps) {
       )}
       {children && <figcaption className={styles.caption}>{children}</figcaption>}
     </figure>
-  )
-}
-
-/** 칸 선(얇게)과 박스 선(굵게) */
-function GridLines() {
-  const lines = []
-  for (let i = 0; i <= 9; i++) {
-    const p = PAD + i * SIZE
-    const cls = i % 3 === 0 ? styles.gridBold : styles.gridThin
-    lines.push(<line key={`v${i}`} className={cls} x1={p} y1={PAD} x2={p} y2={PAD + SIZE * 9} />)
-    lines.push(<line key={`h${i}`} className={cls} x1={PAD} y1={p} x2={PAD + SIZE * 9} y2={p} />)
-  }
-  return <g>{lines}</g>
-}
-
-/** 위쪽 열 번호, 왼쪽 행 번호 */
-function Axis() {
-  return (
-    <g className={styles.axis}>
-      {Array.from({ length: 9 }, (_, i) => (
-        <g key={i}>
-          <text x={PAD + i * SIZE + SIZE / 2} y={15}>
-            {i + 1}
-          </text>
-          <text x={13} y={PAD + i * SIZE + SIZE / 2}>
-            {i + 1}
-          </text>
-        </g>
-      ))}
-    </g>
   )
 }
 
