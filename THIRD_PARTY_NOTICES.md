@@ -33,7 +33,8 @@
 
 | 이름 | 저작권 | 라이선스 | 소스 |
 |---|---|---|---|
-| Pretendard | Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard | SIL OFL 1.1 | https://github.com/orioncactus/pretendard |
+| Hahmlet (@fontsource-variable/hahmlet) | Copyright 2020 The Hahmlet Project Authors | SIL OFL 1.1 | https://github.com/hyper-type/hahmlet |
+| IBM Plex Sans KR (@fontsource/ibm-plex-sans-kr) | Copyright 2018 IBM Corp. | SIL OFL 1.1 | https://github.com/IBM/plex |
 | JetBrains Mono (@fontsource-variable/jetbrains-mono) | Copyright 2020 The JetBrains Mono Project Authors | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono |
 
 폰트 CSS 는 빌드 라이선스 자동 수집(`licenses.txt`) 대상에서 빠질 수 있어 이 표로 고지합니다.

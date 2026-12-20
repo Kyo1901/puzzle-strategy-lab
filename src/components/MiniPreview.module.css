@@ -46,13 +46,13 @@
 }
 
 .white {
-  color: #fafafa;
+  color: var(--board-piece-light);
   /* 밝은 칸 위에서도 보이도록 외곽선 효과 */
-  text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 1px #000;
+  text-shadow: 0 0 1px var(--board-piece-dark), 0 0 1px var(--board-piece-dark), 0 0 1px var(--board-piece-dark);
 }
 
 .black {
-  color: #16171b;
+  color: var(--board-piece-dark);
 }
 
 .light {

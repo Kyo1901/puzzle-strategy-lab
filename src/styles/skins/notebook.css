@@ -1,0 +1,105 @@
+/*
+ * 스킨: 모눈 연습장 (plan.md 15.2)
+ * 바탕은 모눈 종이, 사용자가 쓴 것은 잉크(파랑), 틀린 것은 빨간 연필.
+ * 변수 이름은 기존 토큰을 유지한다: --color-accent = 잉크, --color-danger = 빨간 연필.
+ * 대비 수치는 WCAG 2.1 대비비(본문 4.5:1 이상)를 바탕색 기준으로 계산한 값.
+ */
+/* 스킨 속성이 없을 때(테스트·스크립트 실패)도 기본 스킨으로 보이게 :root 를 함께 건다 */
+:root,
+:root[data-skin='notebook'],
+:root[data-skin='notebook'][data-theme='light'] {
+  /* 종이·괘선 */
+  --color-bg: #f3f5f2;
+  --color-surface: #ffffff;
+  --color-surface-2: #e8ece8;
+  --color-border: #c9cfd8;
+  --color-rule: #1b2433; /* 굵은 괘선: 헤더 밑줄, 3×3 경계 */
+  --paper-grid: rgb(36 72 168 / 0.07);
+
+  /* 글자 */
+  --color-text: #1b2433; /* 14.2:1 */
+  --color-text-muted: #586072; /* 5.8:1 */
+  --color-text-subtle: #626979; /* 5.0:1 */
+  --color-pencil: #6b7282; /* 후보 숫자, 흰 판 위 4.8:1 */
+
+  /* 잉크 (포인트) */
+  --color-accent: #2448a8; /* 7.5:1 */
+  --color-accent-strong: #1b3a8c; /* 채운 버튼 바탕, 흰 글자 10.3:1 */
+  --color-accent-soft: rgb(36 72 168 / 0.1);
+  --color-on-accent: #ffffff;
+
+  /* 의미 색 */
+  --color-success: #1f7a52; /* 4.8:1 */
+  --color-danger: #b8321f; /* 빨간 연필 5.5:1 */
+  --color-danger-soft: rgb(184 50 31 / 0.08);
+  --color-hint: #2448a8;
+
+  /* 체스판 */
+  --board-light: #eef0ea;
+  --board-dark: #8e9bb5;
+  --board-last: rgb(36 72 168 / 0.22);
+  --board-check: rgb(184 50 31 / 0.75);
+  --board-piece-light: #fafafa;
+  --board-piece-dark: #1b2433;
+
+  /* 가쿠로 흑칸·단서 */
+  --kakuro-block: #2a3242;
+  --kakuro-clue: #ffffff;
+  --kakuro-white: #ffffff;
+
+  /* 차트 (6e 에서 종이 배경 기준으로 재검증) */
+  --chart-warn: #b45309;
+  --chart-teal: #0d7d72;
+  --chart-pink: #be185d;
+
+  --shadow-card: none;
+  --header-bg: var(--color-bg);
+
+  color-scheme: light;
+}
+
+/* 밤 연습장: 남색 종이 */
+:root[data-theme='dark'],
+:root[data-skin='notebook'][data-theme='dark'] {
+  --color-bg: #141a24;
+  --color-surface: #1b2230;
+  --color-surface-2: #232b3b;
+  --color-border: #36415a;
+  --color-rule: #c9d1e0;
+  --paper-grid: rgb(160 180 220 / 0.06);
+
+  --color-text: #e4e7ee; /* 14.1:1 */
+  --color-text-muted: #9aa3b5; /* 6.9:1 */
+  --color-text-subtle: #7a8296; /* 4.5:1 */
+  --color-pencil: #97a0b0;
+
+  --color-accent: #8fb0ff; /* 8.2:1 */
+  --color-accent-strong: #8fb0ff;
+  --color-accent-soft: rgb(143 176 255 / 0.14);
+  --color-on-accent: #141a24; /* 8.2:1 */
+
+  --color-success: #5bc99a;
+  --color-danger: #ff8a73; /* 7.6:1 */
+  --color-danger-soft: rgb(255 138 115 / 0.12);
+  --color-hint: #8fb0ff;
+
+  --board-light: #c9ced8;
+  --board-dark: #56627c;
+  --board-last: rgb(143 176 255 / 0.35);
+  --board-check: rgb(255 138 115 / 0.8);
+  --board-piece-light: #fafafa;
+  --board-piece-dark: #141a24;
+
+  --kakuro-block: #0e131c;
+  --kakuro-clue: #e4e7ee;
+  --kakuro-white: #1b2230;
+
+  --chart-warn: #f0a35e;
+  --chart-teal: #4fc1b3;
+  --chart-pink: #f472b6;
+
+  --shadow-card: none;
+  --header-bg: var(--color-bg);
+
+  color-scheme: dark;
+}

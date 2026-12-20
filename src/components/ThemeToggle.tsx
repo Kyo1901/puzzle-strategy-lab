@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { applyTheme, getStoredTheme, resolveTheme, setTheme, type Theme } from '../lib/theme'
+import { applyTheme, getStoredTheme, resolveTheme, setTheme, type Theme } from '../lib/appearance'
 import styles from './Layout.module.css'
 
 /** 라이트/다크 전환 버튼. 사용자가 고르기 전에는 시스템 설정 변경을 따라간다. */

@@ -10,7 +10,7 @@
 
 React 19 · Vite 8 · TypeScript · React Router 7(해시 라우터) · Zustand · idb-keyval(IndexedDB) · Web Worker · Vitest
 
-디자인: CSS Modules + 디자인 토큰(다크 우선, 라이트 토글) · Pretendard / JetBrains Mono · lucide 아이콘
+디자인: "모눈 연습장" 스킨 — CSS Modules + 디자인 토큰(스킨 × 라이트/다크, 시스템 설정 따름) · Hahmlet / IBM Plex Sans KR / JetBrains Mono · lucide 아이콘
 
 ## 실행
 

@@ -12,10 +12,12 @@ import type { ArrowSpec } from '../../core/chess/notation'
 import { ARROW_COLORS } from './arrowColors'
 import styles from './Chess.module.css'
 
-const LAST_MOVE: CSSProperties = { backgroundColor: 'rgb(250 204 21 / 0.42)' }
+const LAST_MOVE: CSSProperties = { backgroundColor: 'var(--board-last)' }
 const HIGHLIGHT: CSSProperties = { boxShadow: 'inset 0 0 0 4px var(--color-accent)' }
 const SELECTED: CSSProperties = { backgroundColor: 'color-mix(in srgb, var(--color-accent) 45%, transparent)' }
-const CHECK: CSSProperties = { background: 'radial-gradient(circle, rgb(220 38 38 / 0.85) 0%, rgb(220 38 38 / 0.35) 45%, transparent 75%)' }
+const CHECK: CSSProperties = {
+  background: 'radial-gradient(circle, var(--board-check) 0%, color-mix(in srgb, var(--board-check) 45%, transparent) 45%, transparent 75%)',
+}
 
 /** ChessBoard props */
 export interface ChessBoardProps {
