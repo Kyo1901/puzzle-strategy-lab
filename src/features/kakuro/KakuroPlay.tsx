@@ -63,6 +63,8 @@ function useTimer() {
  */
 export function KakuroPlay({ difficulty }: { difficulty: Difficulty }) {
   const { status, elapsedMs, hintsUsed, puzzle } = useKakuroGame()
+  // 힌트가 열려 있으면 휴대폰에서 판을 줄여 힌트 띠와 숫자판이 함께 보이게 (plan.md 18.4)
+  const hintOpen = useKakuroGame((s) => s.hintStage > 0 && s.hint !== null)
   useEffect(() => {
     void startKakuro(difficulty)
   }, [difficulty])
@@ -71,7 +73,7 @@ export function KakuroPlay({ difficulty }: { difficulty: Difficulty }) {
   const newPuzzle = () => void startKakuro(difficulty, true)
 
   return (
-    <div className={styles.layout}>
+    <div className={`${styles.layout} ${hintOpen && status === 'playing' ? styles.hintOpen : ''}`}>
       <div className={styles.boardWrap}>
         {status === 'loading' || status === 'idle' ? (
           <div className={styles.loading} role="status">

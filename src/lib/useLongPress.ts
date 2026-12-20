@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { keepFocus } from './keepFocus'
 
 /** 길게 누르기로 인정하는 시간 (ms). 일반적인 모바일 길게 누르기 기준 400~500ms */
 export const LONG_PRESS_MS = 450
@@ -37,6 +38,8 @@ export function useLongPress<K>(onLong: (key: K) => void, onShort: (key: K) => v
         navigator.vibrate?.(15) // 지원하는 휴대폰에서 짧은 진동으로 고정을 알림
       }, delay)
     },
+    // 마우스로 누를 때 포커스를 옮기지 않는다 (이어서 친 Enter·Space 가 같은 버튼을 다시 누르지 않도록)
+    onMouseDown: keepFocus,
     onPointerUp: clear,
     onPointerLeave: clear,
     onPointerCancel: clear,

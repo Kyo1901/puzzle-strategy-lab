@@ -1,4 +1,5 @@
 import { Eraser, Lightbulb, PencilLine, Redo2, Sparkles, Undo2 } from 'lucide-react'
+import { keepFocus } from '../../lib/keepFocus'
 import { useLongPress } from '../../lib/useLongPress'
 import { remainingCounts } from './gameActions'
 import { LockHint } from './LockHint'
@@ -77,6 +78,7 @@ function ToolButton(props: {
       type="button"
       className={`${styles.tool} ${props.active ? styles.toolActive : ''}`}
       onClick={props.onClick}
+      onMouseDown={keepFocus}
       disabled={props.disabled}
       aria-label={props.label}
       aria-pressed={props.active}

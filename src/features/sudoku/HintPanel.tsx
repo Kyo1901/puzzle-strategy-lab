@@ -10,7 +10,7 @@ export function HintPanel() {
   const { hint, hintStage, nextHintStage, applyHint, closeHint } = useSudokuGame()
   if (!hint || hintStage === 0) {
     return (
-      <div className={styles.panelBox}>
+      <div className={`${styles.panelBox} ${styles.hintIdle}`}>
         <h2 className={styles.panelTitle}>힌트</h2>
         <p className={styles.muted}>막히면 힌트(H)를 누르세요. 기법 이름 → 관련 영역 → 정확한 답 순서로 조금씩 알려 줍니다.</p>
       </div>
