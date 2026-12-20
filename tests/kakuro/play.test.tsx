@@ -151,6 +151,6 @@ describe('가쿠로 풀이 화면', () => {
   it('가쿠로 게임 페이지가 활성화되어 있다', async () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/kakuro'] })
     render(<RouterProvider router={router} />)
-    expect(await screen.findByRole('link', { name: 'easy' })).toHaveAttribute('href', '/kakuro/play/easy')
+    expect(await screen.findByRole('link', { name: /입문\s*easy/ })).toHaveAttribute('href', '/kakuro/play/easy')
   })
 })
