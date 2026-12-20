@@ -99,6 +99,7 @@
   border-radius: var(--radius);
   background: var(--color-accent-strong);
   color: var(--color-on-accent);
+  box-shadow: var(--tile-shadow);
 }
 
 .primaryButton:hover {
@@ -129,7 +130,8 @@
 }
 
 .tocName a {
-  color: var(--color-text);
+  /* 게임별 색 (--game 은 행마다 HomePage 가 지정, 모눈·클럽은 본문색) */
+  color: var(--game, var(--color-text));
 }
 
 .tocText {
@@ -170,6 +172,10 @@
   padding-bottom: var(--space-6);
   margin-bottom: var(--space-6);
   border-bottom: 1.5px solid var(--color-rule);
+}
+
+.hubHead h1 {
+  color: var(--game, var(--color-text));
 }
 
 .hubPreview {
@@ -229,7 +235,11 @@
 }
 
 @media (max-width: 640px) {
-  .hubPreview {
+  .hubHead h1 {
+  color: var(--game, var(--color-text));
+}
+
+.hubPreview {
     display: none;
   }
 }

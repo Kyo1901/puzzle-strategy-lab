@@ -1,3 +1,4 @@
+import { gameColor } from '../core/gameColor'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { MiniPreview } from '../components/MiniPreview'
@@ -75,7 +76,7 @@ export function GamePage() {
 
   return (
     <>
-      <header className={styles.hubHead}>
+      <header className={styles.hubHead} style={gameColor(game.id)}>
         <div>
           <h1 className={styles.title}>{game.name}</h1>
           <p className={styles.lead}>{game.summary}</p>

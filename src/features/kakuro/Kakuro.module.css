@@ -4,9 +4,12 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   border: 2.5px solid var(--color-rule);
+  border-radius: calc(var(--cell-radius) * 2);
+  box-shadow: var(--tile-shadow);
   overflow: hidden;
   background: var(--color-border);
-  gap: 1px;
+  /* 1px 선 + 스킨 칸 틈 (타일 스킨은 3px 더) */
+  gap: calc(1px + var(--cell-gap));
   user-select: none;
   touch-action: manipulation;
 }
@@ -17,6 +20,7 @@
   min-width: 0;
   overflow: hidden;
   aspect-ratio: 1;
+  border-radius: var(--cell-radius);
   font-family: var(--font-display);
 }
 

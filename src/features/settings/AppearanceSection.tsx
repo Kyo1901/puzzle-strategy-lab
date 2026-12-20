@@ -3,6 +3,7 @@ import {
   APPEARANCE_EVENT,
   AVAILABLE_SKINS,
   getThemeChoice,
+  loadSkinFonts,
   resolveSkin,
   resolveTheme,
   setSkin,
@@ -58,6 +59,11 @@ export function AppearanceSection() {
   const { skin, theme, choice } = useAppearance()
   // 이 빌드에 포함된 스킨만 보여 준다 ("준비 중" 항목은 두지 않음)
   const skins = SKIN_INFO.filter((s) => AVAILABLE_SKINS.includes(s.id))
+
+  // 미리보기가 각 스킨 글꼴로 보이도록 이 화면에서만 모든 스킨 글꼴을 불러온다
+  useEffect(() => {
+    for (const s of AVAILABLE_SKINS) loadSkinFonts(s)
+  }, [])
 
   return (
     <>

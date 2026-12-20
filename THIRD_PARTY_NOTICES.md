@@ -37,6 +37,8 @@
 | IBM Plex Sans KR (@fontsource/ibm-plex-sans-kr) | Copyright 2018 IBM Corp. | SIL OFL 1.1 | https://github.com/IBM/plex |
 | Nanum Myeongjo (@fontsource/nanum-myeongjo), 클럽 테이블 스킨 | Copyright © 2010 NHN Corporation. Font designed by FONTRIX | SIL OFL 1.1 | https://fonts.google.com/specimen/Nanum+Myeongjo |
 | Gothic A1 (@fontsource/gothic-a1), 클럽 테이블 스킨 | (C) Copyright HanYang I&C Co.,Ltd. | SIL OFL 1.1 | https://fonts.google.com/specimen/Gothic+A1 |
+| Do Hyeon (@fontsource/do-hyeon), 숫자 타일 스킨 | Copyright 2018 The Do Hyeon Project Authors | SIL OFL 1.1 | https://fonts.google.com/specimen/Do+Hyeon |
+| Noto Sans KR (@fontsource-variable/noto-sans-kr), 숫자 타일 스킨 | Copyright Google Inc. | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+KR |
 | JetBrains Mono (@fontsource-variable/jetbrains-mono) | Copyright 2020 The JetBrains Mono Project Authors | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono |
 
 폰트 CSS 는 빌드 라이선스 자동 수집(`licenses.txt`) 대상에서 빠질 수 있어 이 표로 고지합니다.
