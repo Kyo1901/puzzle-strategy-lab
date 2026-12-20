@@ -1,4 +1,6 @@
 import { Eraser, Lightbulb, PencilLine, Redo2, Sparkles, Undo2 } from 'lucide-react'
+import { useLongPress } from '../../lib/useLongPress'
+import { LockHint } from '../sudoku/LockHint'
 import styles from '../sudoku/Sudoku.module.css'
 import { useKakuroGame } from './useKakuroGame'
 
@@ -6,6 +8,15 @@ import { useKakuroGame } from './useKakuroGame'
 export function Controls() {
   const s = useKakuroGame()
   const disabled = s.status !== 'playing'
+  // 길게 누르기 = 숫자 고정, 짧게 누르기 = 고정 중이면 고정 옮기기/해제, 아니면 선택 칸에 입력
+  const press = useLongPress<number>(
+    (d) => useKakuroGame.getState().toggleLock(d),
+    (d) => {
+      const g = useKakuroGame.getState()
+      if (g.lockedDigit !== null) g.toggleLock(d)
+      else g.input(d)
+    },
+  )
   const tools: { label: string; icon: React.ReactNode; onClick(): void; off?: boolean; active?: boolean }[] = [
     { label: '실행 취소 (Ctrl+Z)', icon: <Undo2 size={18} />, onClick: s.undo, off: !s.past.length },
     { label: '다시 실행 (Ctrl+Y)', icon: <Redo2 size={18} />, onClick: s.redo, off: !s.future.length },
@@ -38,15 +49,17 @@ export function Controls() {
           <button
             key={d}
             type="button"
-            className={`${styles.padButton} ${s.noteMode ? styles.padNote : ''}`}
-            onClick={() => s.input(d)}
+            className={`${styles.padButton} ${s.noteMode ? styles.padNote : ''} ${s.lockedDigit === d ? styles.padLocked : ''}`}
+            {...press(d)}
             disabled={disabled}
-            aria-label={`${d} ${s.noteMode ? '메모' : '입력'}`}
+            aria-label={`${d} ${s.noteMode ? '메모' : '입력'} (길게 누르면 고정)`}
+            aria-pressed={s.lockedDigit === d}
           >
             <span>{d}</span>
           </button>
         ))}
       </div>
+      <LockHint locked={s.lockedDigit} noteMode={s.noteMode} />
     </div>
   )
 }

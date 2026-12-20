@@ -115,12 +115,74 @@ describe('스도쿠 게임 스토어', () => {
     expect(game().puzzle!.difficulty).toBe('easy')
   })
 
+  it('같은 칸을 다시 누르면 선택이 풀린다', () => {
+    const cell = firstEmpty()
+    game().tapCell(cell)
+    expect(game().selected).toBe(cell)
+    game().tapCell(cell)
+    expect(game().selected).toBeNull()
+  })
+
+  it('숫자 고정: 누르는 칸마다 입력, 같은 칸을 다시 누르면 지움, 메모 모드면 메모', () => {
+    const empties = game().values.map((v, i) => (v === 0 ? i : -1)).filter((i) => i >= 0)
+    game().toggleLock(4)
+    expect(game().lockedDigit).toBe(4)
+    game().tapCell(empties[0])
+    game().tapCell(empties[1])
+    expect(game().values[empties[0]]).toBe(4)
+    expect(game().values[empties[1]]).toBe(4)
+    game().tapCell(empties[1])
+    expect(game().values[empties[1]]).toBe(0)
+    expect(game().selected).toBe(empties[1]) // 고정 중에는 해제 대신 입력이 우선
+    game().toggleNoteMode()
+    game().tapCell(empties[2])
+    expect(game().notes[empties[2]] & bit(4)).toBeTruthy()
+    // 다른 숫자로 옮기기 → 같은 숫자로 해제
+    game().toggleLock(7)
+    expect(game().lockedDigit).toBe(7)
+    game().toggleLock(7)
+    expect(game().lockedDigit).toBeNull()
+  })
+
+  it('숫자 고정: 9개를 다 채우면 고정이 풀린다', () => {
+    const d = 1
+    const targets = solution.map((v, i) => (v === d && game().values[i] === 0 ? i : -1)).filter((i) => i >= 0)
+    game().toggleLock(d)
+    for (const c of targets) game().tapCell(c)
+    expect(game().values.filter((v) => v === d)).toHaveLength(9)
+    expect(game().lockedDigit).toBeNull()
+  })
+
   it('시간 표시', () => {
     expect(formatTime(65_000)).toBe('01:05')
   })
 })
 
 describe('스도쿠 화면', () => {
+  it('숫자판을 길게 누르면 고정되고, 짧게 누르면 풀린다 (Esc도 해제)', async () => {
+    await clearProgress('sudoku')
+    const router = createMemoryRouter(routes, { initialEntries: ['/sudoku/play/easy'] })
+    render(<RouterProvider router={router} />)
+    await screen.findByRole('grid', { name: '스도쿠 보드' })
+    act(() => {
+      if (game().lockedDigit !== null) game().toggleLock(game().lockedDigit!)
+    })
+    const d = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((x) => game().values.filter((v) => v === x).length < 9)!
+    const button = screen.getByRole('button', { name: new RegExp(`^${d} 입력`) })
+    fireEvent.pointerDown(button, { button: 0 })
+    await act(() => new Promise((r) => setTimeout(r, 500)))
+    fireEvent.pointerUp(button)
+    fireEvent.click(button, { detail: 1 }) // 길게 누른 뒤 따라오는 click 은 무시
+    expect(game().lockedDigit).toBe(d)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(new RegExp(`${d} 고정 중`))).toBeInTheDocument()
+    fireEvent.click(button, { detail: 1 })
+    expect(game().lockedDigit).toBeNull()
+    act(() => game().toggleLock(d))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(game().lockedDigit).toBeNull()
+  })
+
   it('풀이 화면을 렌더링하고 키보드로 입력한다', async () => {
     await clearProgress('sudoku')
     const router = createMemoryRouter(routes, { initialEntries: ['/sudoku/play/easy'] })

@@ -45,7 +45,11 @@ function useKeyboard() {
       else if (key === 'n') g.toggleNoteMode()
       else if (key === 'a') g.toggleAutoCandidates()
       else if (key === 'h') g.nextHintStage()
-      else if (key === 'escape') g.select(null)
+      else if (key === 'escape') {
+        // 숫자 고정 중이면 고정부터 풀고, 아니면 선택 해제
+        if (g.lockedDigit !== null) g.toggleLock(g.lockedDigit)
+        else g.select(null)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

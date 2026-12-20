@@ -64,6 +64,20 @@ describe('가쿠로 게임 스토어', () => {
     if (game().autoCandidates) game().toggleAutoCandidates()
   })
 
+  it('칸 다시 누르기 = 선택 해제, 숫자 고정 = 누르는 칸마다 입력 (흑칸은 무시)', () => {
+    const [a, b] = board.cells
+    game().tapCell(a)
+    expect(game().selected).toBe(a)
+    game().tapCell(a)
+    expect(game().selected).toBeNull()
+    game().toggleLock(3)
+    game().tapCell(a)
+    game().tapCell(b)
+    expect([game().values[a], game().values[b]]).toEqual([3, 3])
+    game().tapCell(0) // 흑칸
+    expect(game().selected).toBe(b)
+  })
+
   it('흑칸은 선택되지 않고, 입력·실행 취소·다시 실행이 된다', () => {
     game().select(0)
     expect(game().selected).toBeNull()

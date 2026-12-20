@@ -37,6 +37,8 @@ export interface SudokuGameState {
   notes: number[]
   selected: number | null
   noteMode: boolean
+  /** 숫자판을 길게 눌러 고정한 숫자: 누르는 칸마다 이 숫자(메모 모드면 메모)가 들어간다 */
+  lockedDigit: number | null
   /** 자동 후보 표시 (값으로 계산한 후보를 메모 대신 보여 줌) */
   autoCandidates: boolean
   past: Snapshot[]
@@ -51,6 +53,10 @@ export interface SudokuGameState {
   resume(progress: SudokuProgress): void
   setLoading(): void
   select(cell: number | null): void
+  /** 칸 누르기: 숫자 고정 중이면 그 칸에 입력, 아니면 선택/해제 토글 */
+  tapCell(cell: number): void
+  /** 숫자 고정 켜기/옮기기/해제 (같은 숫자면 해제) */
+  toggleLock(digit: number): void
   moveSelection(dr: number, dc: number): void
   input(digit: number): void
   erase(): void
@@ -93,7 +99,7 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
     if (!s.puzzle) return
     const solved = s.values.every((v, i) => v === s.solution[i])
     if (solved && s.status !== 'solved') {
-      set({ status: 'solved', selected: null })
+      set({ status: 'solved', selected: null, lockedDigit: null })
       void addRecord({
         game: 'sudoku',
         difficulty: s.puzzle.difficulty as Difficulty,
@@ -124,6 +130,7 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
       values,
       notes,
       selected: null,
+      lockedDigit: null,
       past: [],
       future: [],
       hint: null,
@@ -142,6 +149,7 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
     notes: [],
     selected: null,
     noteMode: false,
+    lockedDigit: null,
     autoCandidates: false,
     past: [],
     future: [],
@@ -165,6 +173,25 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
 
     select(cell) {
       set({ selected: cell })
+    },
+
+    tapCell(cell) {
+      const s = get()
+      const digit = s.lockedDigit
+      if (digit === null) {
+        set({ selected: s.selected === cell ? null : cell })
+        return
+      }
+      set({ selected: cell })
+      get().input(digit)
+      // 값 모드에서 9개를 다 채우면 더 넣을 곳이 없으므로 고정을 푼다
+      const after = get()
+      if (!after.noteMode && after.values.filter((v) => v === digit).length >= 9) set({ lockedDigit: null })
+    },
+
+    toggleLock(digit) {
+      if (get().status !== 'playing') return
+      set({ lockedDigit: get().lockedDigit === digit ? null : digit })
     },
 
     moveSelection(dr, dc) {

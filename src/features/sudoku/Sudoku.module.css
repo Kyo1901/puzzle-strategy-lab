@@ -36,7 +36,9 @@
 /* ── 보드 ── */
 .board {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  /* 행도 균등 분할: 지정하지 않으면 행 높이가 내용(숫자·빈 메모)에 따라 달라진다 */
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
   aspect-ratio: 1;
   /* 칸 틈·모서리·그림자는 스킨 토큰 (모눈·클럽은 0, 타일은 틈이 있는 둥근 타일) */
   gap: var(--cell-gap);
@@ -47,12 +49,16 @@
   background: var(--color-surface-2);
   user-select: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; /* 휴대폰 기본 파란 탭 강조 대신 선택 색만 보이게 */
 }
 
 .cell {
   position: relative;
   display: grid;
   place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   border-right: 1px solid var(--cell-line);
   border-bottom: 1px solid var(--cell-line);
   border-radius: var(--cell-radius);
@@ -339,6 +345,32 @@
 .padNote span {
   font-size: 1rem;
   color: var(--color-pencil);
+}
+
+/* 길게 누르기: 휴대폰의 문맥 메뉴·글자 선택이 뜨지 않게 */
+.padButton {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* 고정된 숫자: 잉크로 채움 */
+.padLocked,
+.padLocked:hover:not(:disabled) {
+  background: var(--color-accent);
+}
+
+.padLocked span,
+.padLocked small {
+  color: var(--color-on-accent);
+}
+
+/* 숫자판 아래 한 줄 안내 */
+.padHint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
 }
 
 /* 여백 메모: 카드 테두리 없이 위쪽 괘선만 */

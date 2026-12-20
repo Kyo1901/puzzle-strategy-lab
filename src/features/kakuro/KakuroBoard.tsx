@@ -10,7 +10,7 @@ import { useKakuroGame } from './useKakuroGame'
  * 선택 칸의 가로·세로 런, 규칙 위반, 힌트(런 강조 → 확정·제거)를 칸에 넘긴다.
  */
 export function KakuroBoard() {
-  const { board, values, notes, selected, autoCandidates, hint, hintStage, select } = useKakuroGame()
+  const { board, values, notes, selected, lockedDigit, autoCandidates, hint, hintStage, tapCell } = useKakuroGame()
   const cands = useMemo(() => (board ? visibleCandidates(board, values, notes, autoCandidates) : []), [board, values, notes, autoCandidates])
   const autoAll = useMemo(() => (board ? visibleCandidates(board, values, notes, true) : []), [board, values, notes])
   const conflicts = useMemo(() => new Set(board ? findConflicts(board, values) : []), [board, values])
@@ -46,12 +46,13 @@ export function KakuroBoard() {
             value={values[i]}
             candidates={elim.has(i) ? autoAll[i] | cands[i] : cands[i]}
             selected={i === selected}
+            same={lockedDigit !== null && values[i] === lockedDigit && i !== selected}
             inRun={runCells.has(i)}
             conflict={conflicts.has(i) || mistakes.has(i)}
             focus={focus.has(i)}
             eliminated={elim.get(i) ?? 0}
             placement={place.get(i) ?? 0}
-            onSelect={select}
+            onSelect={tapCell}
           />
         )
       })}
@@ -78,6 +79,8 @@ interface CellProps {
   value: number
   candidates: number
   selected: boolean
+  /** 고정 숫자와 같은 값 */
+  same: boolean
   inRun: boolean
   conflict: boolean
   focus: boolean
@@ -88,7 +91,7 @@ interface CellProps {
 
 /** 백칸: 값이 있으면 숫자, 없으면 후보 3×3 */
 const Cell = memo(function Cell(p: CellProps) {
-  const cls = [styles.cell, p.inRun && styles.inRun, p.focus && styles.focus, p.selected && styles.selected, p.conflict && styles.conflict, p.placement && styles.placement]
+  const cls = [styles.cell, p.inRun && styles.inRun, p.same && styles.same, p.focus && styles.focus, p.selected && styles.selected, p.conflict && styles.conflict, p.placement && styles.placement]
     .filter(Boolean)
     .join(' ')
   return (
