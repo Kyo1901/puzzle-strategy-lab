@@ -1,0 +1,179 @@
+/* 가쿠로 보드 (사이드 패널·버튼은 스도쿠 화면 스타일을 함께 쓴다) */
+.board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  border: 2px solid var(--color-text-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-border);
+  gap: 1px;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.black,
+.cell {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  aspect-ratio: 1;
+  font-family: var(--font-mono);
+}
+
+.black {
+  background: var(--kakuro-block);
+}
+
+/* 단서 칸: 왼쪽 위 → 오른쪽 아래 대각선 */
+.clue {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), color-mix(in srgb, var(--kakuro-clue) 45%, transparent) 50%, transparent calc(50% + 0.6px)),
+    var(--kakuro-block);
+}
+
+.clueActive {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), color-mix(in srgb, var(--kakuro-clue) 45%, transparent) 50%, transparent calc(50% + 0.6px)),
+    var(--color-accent-strong);
+}
+
+.clueFocus {
+  outline: 3px solid var(--color-hint);
+  outline-offset: -3px;
+}
+
+.across,
+.down {
+  position: absolute;
+  color: var(--kakuro-clue);
+  font-weight: 700;
+  font-size: calc(100cqi / var(--cols) * 0.27);
+  line-height: 1;
+}
+
+.across {
+  top: 10%;
+  right: 10%;
+}
+
+.down {
+  bottom: 10%;
+  left: 10%;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  background: var(--kakuro-white);
+  cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+
+.inRun {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--kakuro-white));
+}
+
+.focus {
+  background: color-mix(in srgb, var(--color-hint) 24%, var(--color-surface));
+}
+
+.selected {
+  background: color-mix(in srgb, var(--color-accent) 28%, var(--color-surface));
+}
+
+.conflict {
+  background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
+}
+
+.conflict .value {
+  color: var(--color-danger);
+}
+
+.placement {
+  background: color-mix(in srgb, var(--color-success) 22%, var(--color-surface));
+}
+
+.placement .value {
+  color: var(--color-success);
+}
+
+.value {
+  font-size: calc(100cqi / var(--cols) * 0.5);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+}
+
+.notes i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: calc(100cqi / var(--cols) * 0.2);
+  color: var(--color-text-muted);
+  border-radius: 3px;
+}
+
+.noteElim {
+  color: var(--color-danger) !important;
+  text-decoration: line-through;
+  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+}
+
+/* ── 조합 도우미 ── */
+.combos {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.runHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+}
+
+.runHead b {
+  font-family: var(--font-mono);
+}
+
+.comboList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combo {
+  padding: 1px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.comboFit {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.comboOut {
+  color: var(--color-text-subtle);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.comboSummary {
+  margin-top: var(--space-1);
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}

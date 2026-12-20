@@ -3,6 +3,8 @@
  * 저장소에서 읽은 기록을 화면용 요약으로 바꾸는 순수 함수만 둔다 (IndexedDB·React 에 의존하지 않음).
  */
 import { PUZZLE_THEMES, THEME_IDS, type PuzzleTheme } from '../../core/chess/puzzleData'
+import { K_TECHNIQUES } from '../../core/kakuro/techniques'
+import type { KakuroTechniqueId } from '../../core/kakuro/board'
 import { TECHNIQUES, type TechniqueId } from '../../core/sudoku/techniques'
 import { DIFFICULTIES, type Difficulty } from '../../core/types'
 import type { SolveRecord } from '../../lib/storage'
@@ -22,8 +24,9 @@ export interface DifficultySummary {
 }
 
 /** 스도쿠 기법 하나의 숙련도 */
-export interface TechniqueRow {
-  id: TechniqueId
+/** 기법별 숙련도 한 줄 (Id: 스도쿠 또는 가쿠로 기법 id) */
+export interface TechniqueRow<Id extends string = TechniqueId> {
+  id: Id
   name: string
   /** 이 기법이 필요했던 완료 문제 수 */
   solved: number
@@ -69,10 +72,12 @@ export interface WDL {
 export interface DayCount {
   /** 로컬 날짜 YYYY-MM-DD */
   date: string
-  /** 전체 활동 수 (= sudoku + puzzles + games) */
+  /** 전체 활동 수 (= sudoku + kakuro + puzzles + games) */
   count: number
   /** 스도쿠 완료 수 */
   sudoku: number
+  /** 가쿠로 완료 수 */
+  kakuro: number
   /** 퍼즐 시도 수 */
   puzzles: number
   /** 끝낸 대국 수 */
@@ -99,6 +104,8 @@ export const MAX_WEEKS = 52
 /** 활동 집계 입력 */
 export interface ActivityInput {
   sudoku: SolveRecord[]
+  /** 가쿠로 완료 기록 (Phase 5b 부터) */
+  kakuro?: SolveRecord[]
   puzzles: PuzzleAttempt[]
   games: GameResult[]
 }
@@ -120,10 +127,10 @@ function mean(values: number[]): number | undefined {
 }
 
 /**
- * 스도쿠: 난이도별 완료 수·최고/중앙값 시간·평균 힌트
- * @param records 스도쿠 완료 기록
+ * 풀이 게임(스도쿠·가쿠로): 난이도별 완료 수·최고/중앙값 시간·평균 힌트
+ * @param records 한 게임의 완료 기록
  */
-export function sudokuByDifficulty(records: SolveRecord[]): Record<Difficulty, DifficultySummary> {
+export function solveByDifficulty(records: SolveRecord[]): Record<Difficulty, DifficultySummary> {
   const out = {} as Record<Difficulty, DifficultySummary>
   for (const d of DIFFICULTIES) {
     const rows = records.filter((r) => r.difficulty === d)
@@ -136,11 +143,12 @@ export function sudokuByDifficulty(records: SolveRecord[]): Record<Difficulty, D
 }
 
 /**
- * 스도쿠: 기법별 숙련도 (기법 사다리 순). 기법 정보가 없는 예전 기록은 건너뛴다.
- * @param records 스도쿠 완료 기록
+ * 기법 목록 순서대로 숙련도를 집계한다. 기법 정보가 없는 예전 기록은 건너뛴다.
+ * @param techniques 사다리 순 기법 (id·name)
+ * @param records 같은 게임의 완료 기록
  */
-export function techniqueMastery(records: SolveRecord[]): TechniqueRow[] {
-  return TECHNIQUES.map((t) => {
+function masteryOf<Id extends string>(techniques: readonly { id: Id; name: string }[], records: SolveRecord[]): TechniqueRow<Id>[] {
+  return techniques.map((t) => {
     // 이 기법이 필요했던 기록만
     const rows = records.filter((r) => r.techniques?.includes(t.id))
     const noHint = rows.filter((r) => r.hintsUsed === 0).length
@@ -153,6 +161,16 @@ export function techniqueMastery(records: SolveRecord[]): TechniqueRow[] {
       avgMs: mean(rows.map((r) => r.durationMs)),
     }
   })
+}
+
+/** 스도쿠: 기법별 숙련도 (기법 사다리 순) */
+export function techniqueMastery(records: SolveRecord[]): TechniqueRow[] {
+  return masteryOf(TECHNIQUES, records)
+}
+
+/** 가쿠로: 기법별 숙련도 (기법 사다리 순) */
+export function kakuroMastery(records: SolveRecord[]): TechniqueRow<KakuroTechniqueId>[] {
+  return masteryOf(K_TECHNIQUES, records)
 }
 
 /** 기법 정보가 없는 (Phase 4 이전) 스도쿠 기록 수 */
@@ -220,21 +238,24 @@ export function dayKey(ms: number): string {
 }
 
 /**
- * 최근 N일 날짜별 활동 수 (스도쿠 완료 + 퍼즐 시도 + 대국). 오래된 날부터, 마지막이 오늘.
+ * 최근 N일 날짜별 활동 수 (스도쿠·가쿠로 완료 + 퍼즐 시도 + 대국). 오래된 날부터, 마지막이 오늘.
  * @param input 기록 묶음
  * @param days 날짜 수
  * @param now 기준 시각 (테스트 고정용)
  */
 export function dailyActivity(input: ActivityInput, days: number, now: number): DayCount[] {
   // 날짜별 종류별 수
-  const counts = new Map<string, { sudoku: number; puzzles: number; games: number }>()
-  const bump = (t: number, kind: 'sudoku' | 'puzzles' | 'games') => {
+  type Kinds = { sudoku: number; kakuro: number; puzzles: number; games: number }
+  const empty = (): Kinds => ({ sudoku: 0, kakuro: 0, puzzles: 0, games: 0 })
+  const counts = new Map<string, Kinds>()
+  const bump = (t: number, kind: keyof Kinds) => {
     const key = dayKey(t)
-    const c = counts.get(key) ?? { sudoku: 0, puzzles: 0, games: 0 }
+    const c = counts.get(key) ?? empty()
     c[kind] += 1
     counts.set(key, c)
   }
   input.sudoku.forEach((r) => bump(r.finishedAt, 'sudoku'))
+  input.kakuro?.forEach((r) => bump(r.finishedAt, 'kakuro'))
   input.puzzles.forEach((a) => bump(a.at, 'puzzles'))
   input.games.forEach((g) => bump(g.finishedAt, 'games'))
 
@@ -244,8 +265,8 @@ export function dailyActivity(input: ActivityInput, days: number, now: number): 
   const noon = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12).getTime()
   for (let i = days - 1; i >= 0; i--) {
     const date = dayKey(noon - i * DAY_MS)
-    const c = counts.get(date) ?? { sudoku: 0, puzzles: 0, games: 0 }
-    out.push({ date, count: c.sudoku + c.puzzles + c.games, ...c })
+    const c = counts.get(date) ?? empty()
+    out.push({ date, count: c.sudoku + c.kakuro + c.puzzles + c.games, ...c })
   }
   return out
 }

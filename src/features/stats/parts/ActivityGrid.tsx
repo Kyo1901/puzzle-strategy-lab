@@ -9,7 +9,7 @@ const LEVEL_TEXT = ['없음', '1~2회', '3~5회', '6~9회', '10회 이상'] as c
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'] as const
 
 /** 그날 내역 문구 */
-const describe = (d: DayCount) => `${d.date} · 스도쿠 ${d.sudoku} · 퍼즐 ${d.puzzles} · 대국 ${d.games}`
+const describe = (d: DayCount) => `${d.date} · 스도쿠 ${d.sudoku} · 가쿠로 ${d.kakuro} · 퍼즐 ${d.puzzles} · 대국 ${d.games}`
 
 /**
  * 날짜별 활동 칸 그림. 열 = 주(월요일 시작), 행 = 요일. 한 가지 색(인디고)의 농도로 활동량을 표시한다.

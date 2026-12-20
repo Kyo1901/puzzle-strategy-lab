@@ -9,6 +9,7 @@ import { loadPuzzleLog, loadPuzzleStats, type PuzzleAttempt, type PuzzleStats } 
 /** 대시보드가 쓰는 기록 전체 */
 export interface DashboardData {
   sudoku: SolveRecord[]
+  kakuro: SolveRecord[]
   puzzleStats: PuzzleStats
   puzzleLog: PuzzleAttempt[]
   games: GameResult[]
@@ -16,18 +17,19 @@ export interface DashboardData {
 
 /** 모든 출처를 병렬로 읽는다 */
 export async function loadDashboardData(): Promise<DashboardData> {
-  const [sudoku, puzzleStats, puzzleLog, games] = await Promise.all([
+  const [sudoku, kakuro, puzzleStats, puzzleLog, games] = await Promise.all([
     listRecords('sudoku'),
+    listRecords('kakuro'),
     loadPuzzleStats(),
     loadPuzzleLog(),
     loadGameResults(),
   ])
-  return { sudoku, puzzleStats, puzzleLog, games }
+  return { sudoku, kakuro, puzzleStats, puzzleLog, games }
 }
 
 /** 기록이 하나라도 있는가 */
 export function hasAnyData(data: DashboardData): boolean {
-  return data.sudoku.length > 0 || data.puzzleLog.length > 0 || Object.keys(data.puzzleStats).length > 0 || data.games.length > 0
+  return data.sudoku.length > 0 || data.kakuro.length > 0 || data.puzzleLog.length > 0 || Object.keys(data.puzzleStats).length > 0 || data.games.length > 0
 }
 
 /** 백업 파일 이름 (예: puzzle-strategy-lab-2026-12-19.json) */

@@ -2,9 +2,9 @@ import { useParams, useSearchParams } from 'react-router'
 import { findGame } from '../core/games'
 import { TECHNIQUE_BY_ID, type TechniqueId } from '../core/sudoku/techniques'
 import { DIFFICULTIES, type Difficulty } from '../core/types'
+import { KakuroPlay } from '../features/kakuro/KakuroPlay'
 import { SudokuPlay } from '../features/sudoku/SudokuPlay'
 import { ChessPlayPage } from './ChessPlayPage'
-import { ComingSoon } from './ComingSoon'
 import { NotFoundPage } from './NotFoundPage'
 
 /** 문자열이 유효한 난이도인지 확인하는 타입 가드 */
@@ -35,5 +35,5 @@ export function PlayPage() {
     return <SudokuPlay difficulty={difficulty} source={source} />
   }
   if (game.id === 'chess') return <ChessPlayPage difficulty={difficulty} />
-  return <ComingSoon title={`${game.name} · ${difficulty}`} phase={game.phase} />
+  return <KakuroPlay difficulty={difficulty} />
 }
