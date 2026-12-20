@@ -2,7 +2,7 @@
  * 화면 모양(스킨 × 명암) 결정·저장 유틸 (plan.md 15.3)
  *
  * - 스킨(data-skin): 디자인 전체. 'notebook'(모눈 연습장)이 기본이며,
- *   'club'·'tiles' 는 Phase 7b·7c 에서 AVAILABLE_SKINS 에 추가한다 (plan.md 16).
+ *   'club'(클럽 테이블, 7b), 'tiles'(숫자 타일, 7c)를 설정 화면에서 고른다 (plan.md 16).
  * - 명암(data-theme): 라이트/다크. 우선순위는 사용자가 고른 값(localStorage) > 시스템 설정.
  *   설정 화면에서 '시스템'을 고르면 저장값을 지워 다시 시스템 설정을 따른다.
  * - 바뀔 때마다 window 에 APPEARANCE_EVENT 를 보내 헤더 토글·설정 화면이 같은 상태를 보게 한다.
@@ -24,7 +24,7 @@ export const THEME_STORAGE_KEY = 'psl-theme'
 export const SKIN_STORAGE_KEY = 'psl-skin'
 
 /** 이 빌드에 포함된 스킨. 스킨을 추가할 때 여기와 src/styles/skins/ 만 늘린다. */
-export const AVAILABLE_SKINS: readonly Skin[] = ['notebook']
+export const AVAILABLE_SKINS: readonly Skin[] = ['notebook', 'club']
 
 /** 기본 스킨 */
 export const DEFAULT_SKIN: Skin = 'notebook'
@@ -130,7 +130,18 @@ export function isAvailableSkin(value: unknown): value is Skin {
  * 스킨별 추가 글꼴 로더. 모눈 스킨 글꼴은 main.tsx 에서 정적으로 불러오고,
  * 다른 스킨 글꼴은 그 스킨을 고른 사용자만 내려받도록 import() 로 나눈다 (plan.md 16.4).
  */
-const SKIN_FONTS: Partial<Record<Skin, () => Promise<unknown>>> = {}
+const SKIN_FONTS: Partial<Record<Skin, () => Promise<unknown>>> = {
+  // 클럽 테이블: 제목 Nanum Myeongjo, 본문 Gothic A1 (OFL-1.1)
+  club: () =>
+    Promise.all([
+      import('@fontsource/nanum-myeongjo/400.css'),
+      import('@fontsource/nanum-myeongjo/700.css'),
+      import('@fontsource/nanum-myeongjo/800.css'),
+      import('@fontsource/gothic-a1/400.css'),
+      import('@fontsource/gothic-a1/500.css'),
+      import('@fontsource/gothic-a1/700.css'),
+    ]),
+}
 
 /** 이미 불러오기 시작한 스킨 (중복 요청 방지) */
 const loadedFonts = new Set<Skin>()

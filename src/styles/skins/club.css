@@ -1,0 +1,117 @@
+/*
+ * 스킨: 클럽 테이블 (plan.md 16.3)
+ * 다크 = 초록 펠트 위 황동 장식, 라이트 = 크림색 카드 테이블 위 펠트 초록 글씨.
+ * 제목 Nanum Myeongjo, 본문 Gothic A1 (appearance.ts 가 이 스킨을 고른 사용자에게만 불러온다).
+ * 대비 수치는 WCAG 2.1 대비비. 앞 숫자는 bg, 뒤 숫자는 surface 기준.
+ */
+[data-skin='club'] {
+  --font-sans: 'Gothic A1', 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'Nanum Myeongjo', 'Noto Serif KR', 'AppleMyungjo', serif;
+  --radius-sm: 2px;
+  --radius: 2px;
+  /* 펠트 결: 아주 옅은 노이즈 한 장을 타일로 깐다 */
+  --page-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  --page-texture-size: 160px 160px;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+
+  --game-sudoku: var(--color-accent);
+  --game-chess: var(--color-accent);
+  --game-kakuro: var(--color-accent);
+}
+
+/* 낮의 카드 테이블: 크림 바탕, 펠트 초록 글씨, 호두나무 괘선 */
+[data-skin='club'],
+[data-skin='club'][data-theme='light'] {
+  --color-bg: #ede6d3;
+  --color-surface: #f7f2e4;
+  --color-surface-2: #e3dac2;
+  --color-border: #c9bc9c;
+  --color-rule: #5a3a22; /* 호두나무 8.2:1 */
+  --paper-grid: transparent;
+
+  --color-text: #1a1410; /* 14.6 / 16.3 */
+  --color-text-muted: #5a4a3a; /* 6.8 / 7.6 */
+  --color-text-subtle: #6b5a48; /* 5.3 / 5.9 */
+  --color-pencil: #6f6252; /* surface 5.3 */
+
+  --color-accent: #1f6b52; /* 펠트 초록 5.1 / 5.7 (사용자가 쓴 숫자가 검은 주어진 숫자와 구별되도록 채도를 올림) */
+  --color-accent-strong: #24453a; /* 채운 버튼 바탕, 글자 9.5 */
+  --color-accent-soft: rgb(31 107 82 / 0.1);
+  --color-on-accent: #f7f2e4; /* 9.5 */
+
+  --color-success: #2e6b2f; /* 5.2 */
+  --color-danger: #9b2c1c; /* 6.1 / 6.8 */
+  --color-danger-soft: rgb(155 44 28 / 0.08);
+  --color-hint: #7a5810; /* 어두운 황동 5.3 */
+
+  /* 체스판: 나무판 (시안 그대로) */
+  --board-light: #e8d6b0;
+  --board-dark: #a0714a;
+  --board-last: rgb(212 169 74 / 0.5);
+  --board-check: rgb(155 44 28 / 0.75);
+  --board-piece-light: #fafafa;
+  --board-piece-dark: #1a1410;
+
+  --kakuro-block: #24453a;
+  --kakuro-clue: #ede6d3;
+  --kakuro-white: #f7f2e4;
+
+  /* 차트 범주색 (dataviz 검증기: surface #f7f2e4 기준 명도·채도·CVD·대비 모두 통과) */
+  --chart-teal: #00897b;
+  --chart-ink: #2f5ea8;
+  --chart-warn: #c2570c;
+  --chart-violet: #9333ea;
+
+  --shadow-card: none;
+  --header-bg: var(--color-bg);
+
+  color-scheme: light;
+}
+
+/* 밤의 클럽: 초록 펠트, 크림 글씨, 황동 포인트 */
+[data-skin='club'][data-theme='dark'] {
+  --color-bg: #10261f;
+  --color-surface: #183329;
+  --color-surface-2: #1f3d32;
+  --color-border: #3e5d51;
+  --color-rule: #d4a94a; /* 황동 7.3 */
+  --paper-grid: transparent;
+
+  --color-text: #ede6d3; /* 12.8 / 10.9 */
+  --color-text-muted: #c4ccbf; /* 9.7 / 8.3 */
+  --color-text-subtle: #a9b3a6; /* 7.3 / 6.3 */
+  --color-pencil: #a9b3a6;
+
+  --color-accent: #e2bc66; /* 황동 8.8 / 7.5 */
+  --color-accent-strong: #e2bc66;
+  --color-accent-soft: rgb(226 188 102 / 0.14);
+  --color-on-accent: #10261f; /* 8.8 */
+
+  --color-success: #7fcf9f; /* 8.6 */
+  --color-danger: #f08a6c; /* 6.5 / 5.5 */
+  --color-danger-soft: rgb(240 138 108 / 0.12);
+  --color-hint: #e2bc66;
+
+  --board-light: #e8d6b0;
+  --board-dark: #a0714a;
+  --board-last: rgb(226 188 102 / 0.5);
+  --board-check: rgb(240 138 108 / 0.8);
+  --board-piece-light: #fafafa;
+  --board-piece-dark: #1a1410;
+
+  --kakuro-block: #0a1813;
+  --kakuro-clue: #ede6d3;
+  --kakuro-white: #1f3d32; /* 흑칸(#0a1813)과 확실히 구별되게 한 단계 밝게 */
+
+  /* 다크 차트 범주색 (surface #183329 기준 모두 통과) */
+  --chart-teal: #1f9e8f;
+  --chart-ink: #6f8fe8;
+  --chart-warn: #d97b2a;
+  --chart-violet: #b06ee6;
+
+  --shadow-card: none;
+  --header-bg: var(--color-bg);
+
+  color-scheme: dark;
+}
