@@ -97,6 +97,11 @@ export function KakuroPlay({ difficulty }: { difficulty: Difficulty }) {
             <button type="button" className={styles.primary} onClick={newPuzzle}>
               다음 문제
             </button>
+            {puzzle && (
+              <Link className={styles.replayLink} to={`/kakuro/replay?p=${puzzle.id}`}>
+                풀이 과정 다시 보기
+              </Link>
+            )}
           </div>
         ) : (
           <>
