@@ -5,11 +5,15 @@
  *   'club'(클럽 테이블, 7b), 'tiles'(숫자 타일, 7c)를 설정 화면에서 고른다 (plan.md 16).
  * - 명암(data-theme): 라이트/다크. 우선순위는 사용자가 고른 값(localStorage) > 시스템 설정.
  *   설정 화면에서 '시스템'을 고르면 저장값을 지워 다시 시스템 설정을 따른다.
+ * - 게임별 스킨(plan.md 16.10): 스도쿠·체스·가쿠로 화면은 게임별 값(psl-skin-<게임>)이 있으면 그것을,
+ *   없으면 공통 스킨을 쓴다. Layout 이 경로가 바뀔 때 setCurrentGame() 으로 알려 준다.
  * - 바뀔 때마다 window 에 APPEARANCE_EVENT 를 보내 헤더 토글·설정 화면이 같은 상태를 보게 한다.
  *
  * index.html 의 인라인 스크립트가 같은 규칙으로 첫 렌더 전에 적용해 깜빡임을 막는다.
  * 키 이름·기본값을 바꾸면 index.html 도 함께 고쳐야 한다.
  */
+
+import type { GameId } from '../core/types'
 
 /** 명암 */
 export type Theme = 'light' | 'dark'
@@ -22,6 +26,17 @@ export const THEME_STORAGE_KEY = 'psl-theme'
 
 /** 스킨 localStorage 키 */
 export const SKIN_STORAGE_KEY = 'psl-skin'
+
+/** 게임별 스킨을 정할 수 있는 게임 (index.html 인라인 스크립트의 정규식과 같게 유지) */
+export const SKIN_GAMES: readonly GameId[] = ['sudoku', 'chess', 'kakuro']
+
+/**
+ * 게임별 스킨 localStorage 키
+ * @param game 게임 id
+ */
+export function gameSkinKey(game: GameId): string {
+  return `${SKIN_STORAGE_KEY}-${game}`
+}
 
 /** 이 빌드에 포함된 스킨. 스킨을 추가할 때 여기와 src/styles/skins/ 만 늘린다. */
 export const AVAILABLE_SKINS: readonly Skin[] = ['notebook', 'club', 'tiles']
@@ -159,20 +174,77 @@ export function loadSkinFonts(skin: Skin): void {
   load().catch(() => loadedFonts.delete(skin))
 }
 
-/** 현재 적용할 스킨. 저장값이 없거나 빌드에 없는 스킨이면 기본 스킨 */
+/** 공통 스킨. 저장값이 없거나 빌드에 없는 스킨이면 기본 스킨 */
 export function resolveSkin(): Skin {
   const value = localStorage.getItem(SKIN_STORAGE_KEY)
   return isAvailableSkin(value) ? value : DEFAULT_SKIN
 }
 
 /**
- * 스킨을 저장하고 적용한다. 설정 화면에서 사용.
+ * 게임별로 정한 스킨. 정하지 않았으면(공통 따르기) null
+ * @param game 게임 id
+ */
+export function getGameSkin(game: GameId): Skin | null {
+  const value = localStorage.getItem(gameSkinKey(game))
+  return isAvailableSkin(value) ? value : null
+}
+
+/**
+ * 화면에 적용할 스킨: 게임 화면이면 게임별 값 → 공통 값 순서
+ * @param game 지금 화면의 게임 (게임 화면이 아니면 null)
+ */
+export function resolveSkinFor(game: GameId | null): Skin {
+  return (game && getGameSkin(game)) || resolveSkin()
+}
+
+/**
+ * 경로에서 게임 id 를 읽는다. '/sudoku/play/easy' → 'sudoku', 게임 화면이 아니면 null
+ * @param pathname 라우터 경로 (해시 '#' 는 떼고 넘긴다)
+ */
+export function gameFromPath(pathname: string): GameId | null {
+  const first = pathname.split(/[/?#]/).find((part) => part !== '')
+  return SKIN_GAMES.find((g) => g === first) ?? null
+}
+
+/** 지금 보고 있는 화면의 게임 (Layout 이 갱신) */
+let currentGame: GameId | null = null
+
+/** 지금 화면에 맞는 스킨을 <html> 에 적용하고 글꼴을 불러온다 */
+function applySkin(): void {
+  const skin = resolveSkinFor(currentGame)
+  loadSkinFonts(skin)
+  document.documentElement.dataset.skin = skin
+}
+
+/**
+ * 화면 이동을 알린다. 게임 화면에 들어오거나 나갈 때 스킨이 바뀐다.
+ * @param game 이동한 화면의 게임 (게임 화면이 아니면 null)
+ */
+export function setCurrentGame(game: GameId | null): void {
+  currentGame = game
+  applySkin()
+}
+
+/**
+ * 공통 스킨을 저장하고 적용한다. 설정 화면에서 사용.
  * @param skin 사용자가 고른 스킨
  */
 export function setSkin(skin: Skin): void {
   if (!isAvailableSkin(skin)) return
   localStorage.setItem(SKIN_STORAGE_KEY, skin)
-  loadSkinFonts(skin)
-  document.documentElement.dataset.skin = skin
+  applySkin()
+  notify()
+}
+
+/**
+ * 게임별 스킨을 저장한다. null 이면 저장값을 지워 공통 스킨을 따른다.
+ * @param game 게임 id
+ * @param skin 고른 스킨, 또는 공통 따르기(null)
+ */
+export function setGameSkin(game: GameId, skin: Skin | null): void {
+  if (skin === null) localStorage.removeItem(gameSkinKey(game))
+  else if (isAvailableSkin(skin)) localStorage.setItem(gameSkinKey(game), skin)
+  else return
+  applySkin()
   notify()
 }
