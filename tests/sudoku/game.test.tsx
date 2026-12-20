@@ -6,7 +6,7 @@ import type { SudokuPuzzle } from '../../src/core/sudoku/generator'
 import { bit, parseValues } from '../../src/core/sudoku/grid'
 import { formatTime, startGame } from '../../src/features/sudoku/gameActions'
 import { useSudokuGame, visibleCandidates } from '../../src/features/sudoku/useSudokuGame'
-import { clearProgress, listRecords, loadProgress } from '../../src/lib/storage'
+import { clearAll, listRecords, loadProgress } from '../../src/lib/storage'
 import { routes } from '../../src/routes'
 
 const puzzle = pool.medium[0] as SudokuPuzzle
@@ -17,7 +17,7 @@ const firstEmpty = () => game().values.indexOf(0)
 
 describe('스도쿠 게임 스토어', () => {
   beforeEach(async () => {
-    await clearProgress('sudoku')
+    await clearAll()
     game().start(puzzle)
     if (game().noteMode) game().toggleNoteMode()
     if (game().autoCandidates) game().toggleAutoCandidates()
@@ -104,7 +104,9 @@ describe('스도쿠 게임 스토어', () => {
     const cell = firstEmpty()
     game().select(cell)
     game().input(solution[cell])
-    await waitFor(async () => expect((await loadProgress<{ values: number[] }>('sudoku'))?.values[cell]).toBe(solution[cell]))
+    await waitFor(async () =>
+      expect((await loadProgress<{ values: number[] }>('sudoku', 'medium'))?.values[cell]).toBe(solution[cell]),
+    )
     // 화면을 새로 연 것처럼 스토어를 비운 뒤 같은 난이도로 시작하면 이어서 푼다
     useSudokuGame.setState({ status: 'idle', values: [], puzzle: null })
     await startGame('medium')
@@ -113,6 +115,53 @@ describe('스도쿠 게임 스토어', () => {
     // 다른 난이도는 새 판
     await startGame('easy')
     expect(game().puzzle!.difficulty).toBe('easy')
+  })
+
+  it('다른 난이도·연습을 열어도 풀던 판은 그 난이도 칸에 남는다 (plan.md 18.5)', async () => {
+    const cell = firstEmpty()
+    game().select(cell)
+    game().input(solution[cell])
+    await waitFor(async () => expect(await loadProgress('sudoku', 'medium')).toBeDefined())
+    // 입문 판을 열고 한 칸 풀기
+    await startGame('easy')
+    const easyGivens = game().puzzle!.givens
+    const easyCell = firstEmpty()
+    game().select(easyCell)
+    game().input(parseValues(game().puzzle!.solution)[easyCell])
+    // 기법 연습 판 열기 → 연습 칸에 저장
+    await startGame('hard', false, { technique: 'xWing' })
+    expect(game().slot).toBe('practice')
+    await waitFor(async () => expect(await loadProgress('sudoku', 'practice')).toMatchObject({ source: { technique: 'xWing' } }))
+    const practiceGivens = game().puzzle!.givens
+    // 초급으로 돌아오면 풀던 판 그대로
+    await startGame('medium')
+    expect(game().puzzle!.givens).toBe(puzzle.givens)
+    expect(game().values[cell]).toBe(solution[cell])
+    // 입문도 그대로
+    await startGame('easy')
+    expect(game().puzzle!.givens).toBe(easyGivens)
+    // 같은 기법 연습은 이어서, 다른 연습 출처는 새 판
+    await startGame('hard', false, { technique: 'xWing' })
+    expect(game().puzzle!.givens).toBe(practiceGivens)
+  })
+
+  it('완료하면 그 칸만 지운다', async () => {
+    await startGame('easy')
+    const e = game().values.indexOf(0)
+    game().select(e)
+    game().input(parseValues(game().puzzle!.solution)[e])
+    await waitFor(async () => expect(await loadProgress('sudoku', 'easy')).toBeDefined())
+    await startGame('medium')
+    const sol = parseValues(game().puzzle!.solution)
+    game().values.forEach((v, i) => {
+      if (v === 0) {
+        game().select(i)
+        game().input(sol[i])
+      }
+    })
+    expect(game().status).toBe('solved')
+    await waitFor(async () => expect(await loadProgress('sudoku', 'medium')).toBeUndefined())
+    expect(await loadProgress('sudoku', 'easy')).toBeDefined()
   })
 
   it('같은 칸을 다시 누르면 선택이 풀린다', () => {
@@ -160,7 +209,7 @@ describe('스도쿠 게임 스토어', () => {
 
 describe('스도쿠 화면', () => {
   it('숫자판을 길게 누르면 고정되고, 짧게 누르면 풀린다 (Esc도 해제)', async () => {
-    await clearProgress('sudoku')
+    await clearAll()
     const router = createMemoryRouter(routes, { initialEntries: ['/sudoku/play/easy'] })
     render(<RouterProvider router={router} />)
     await screen.findByRole('grid', { name: '스도쿠 보드' })
@@ -184,7 +233,7 @@ describe('스도쿠 화면', () => {
   })
 
   it('풀이 화면을 렌더링하고 키보드로 입력한다', async () => {
-    await clearProgress('sudoku')
+    await clearAll()
     const router = createMemoryRouter(routes, { initialEntries: ['/sudoku/play/easy'] })
     render(<RouterProvider router={router} />)
     await screen.findByRole('grid', { name: '스도쿠 보드' })

@@ -8,6 +8,7 @@ import { DIFFICULTIES, type Difficulty, type GameId } from '../core/types'
 import { CHESS_DOCS } from '../features/chess/learn/docs'
 import { KAKURO_DOCS } from '../features/kakuro/learn/docs'
 import { SUDOKU_DOCS } from '../features/sudoku/learn/docs'
+import { loadProgressByDifficulty } from '../lib/resume'
 import { listRecords } from '../lib/storage'
 import { NotFoundPage } from './NotFoundPage'
 import styles from './pages.module.css'
@@ -65,10 +66,34 @@ function useDifficultySummary(game: GameId | undefined) {
   return summary
 }
 
+/**
+ * 난이도별 진행 판(풀던 판)의 경과 시간을 읽는다 (plan.md 18.5, 체스 제외).
+ * @param game 게임 id
+ * @returns 난이도 → 경과 시간(ms), 읽는 중이면 undefined
+ */
+function useInProgress(game: GameId | undefined) {
+  const [progress, setProgress] = useState<Partial<Record<Difficulty, number>>>()
+  useEffect(() => {
+    if (game !== 'sudoku' && game !== 'kakuro') return
+    let alive = true
+    // IndexedDB 를 쓸 수 없는 환경에서는 "진행 판 없음"으로 본다
+    loadProgressByDifficulty(game)
+      .catch(() => ({}))
+      .then((p) => {
+        if (alive) setProgress(p)
+      })
+    return () => {
+      alive = false
+    }
+  }, [game])
+  return progress
+}
+
 /** 게임 허브: 배우기(문서 목차) | 풀기(난이도 줄) 두 단 (plan.md 15.4) */
 export function GamePage() {
   const game = findGame(useParams().gameId)
   const summary = useDifficultySummary(game?.id)
+  const inProgress = useInProgress(game?.id)
   if (!game) return <NotFoundPage />
 
   const docs = DOCS[game.id]
@@ -124,6 +149,8 @@ export function GamePage() {
           <ul className={styles.ruledList}>
             {DIFFICULTIES.map((d) => {
               const s = summary?.[d]
+              const playing = inProgress?.[d]
+              const record = s ? `${s.count}회 완료, 최고 ${formatTime(s.bestMs)}` : '아직 기록 없음'
               return (
                 <li key={d}>
                   <Link to={`/${game.id}/play/${d}`} className={styles.ruledRow}>
@@ -132,7 +159,8 @@ export function GamePage() {
                     </span>
                     {!isChess && (
                       <span className={styles.rowMeta}>
-                        {s ? `${s.count}회 완료, 최고 ${formatTime(s.bestMs)}` : '아직 기록 없음'}
+                        {/* 풀던 판이 있으면 앞에 표시: "풀던 판 12:34 · 3회 완료, 최고 4:10" */}
+                        {playing !== undefined ? `풀던 판 ${formatTime(playing)} · ${s ? record : '기록 없음'}` : record}
                       </span>
                     )}
                   </Link>

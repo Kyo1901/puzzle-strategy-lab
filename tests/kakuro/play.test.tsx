@@ -126,14 +126,14 @@ describe('가쿠로 게임 스토어', () => {
     const [rec] = await listRecords('kakuro')
     expect(rec.techniques).toEqual(puzzle.techniques)
     await waitFor(async () => expect(await loadValue<string[]>(SOLVED_KEY)).toEqual([puzzle.id]))
-    expect(await loadProgress('kakuro')).toBeUndefined()
+    expect(await loadProgress('kakuro', 'easy')).toBeUndefined()
   })
 
   it('저장된 진행을 이어서 푼다', async () => {
     const cell = board.cells[0]
     game().select(cell)
     game().input(solution[cell])
-    await waitFor(async () => expect(await loadProgress('kakuro')).toBeDefined())
+    await waitFor(async () => expect(await loadProgress('kakuro', 'easy')).toBeDefined())
     game().start(set[1])
     await act(() => startKakuro('easy'))
     // start(set[1]) 이 진행을 덮어썼으므로 set[1] 로 이어 푼다

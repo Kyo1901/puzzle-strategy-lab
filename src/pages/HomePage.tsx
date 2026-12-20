@@ -81,13 +81,14 @@ function HeroAction({ resume }: { resume: ResumeInfo | null | undefined }) {
   return (
     <div className={styles.heroAction}>
       <div className={styles.heroButtons}>
-        <Link to={`/${resume.game}/play/${resume.difficulty}`} className={styles.primaryButton}>
+        <Link to={resume.href} className={styles.primaryButton}>
           이어서 풀기
         </Link>
         <Link to={`/${resume.game}/learn`}>기법 목록 보기</Link>
       </div>
       <p className={styles.note}>
-        풀던 판: {name} {DIFFICULTY_NAME[resume.difficulty]}, {formatElapsed(resume.elapsedMs)}째
+        풀던 판: {name} {DIFFICULTY_NAME[resume.difficulty]}
+        {resume.practice && ' 연습'}, {formatElapsed(resume.elapsedMs)}째
       </p>
     </div>
   )
