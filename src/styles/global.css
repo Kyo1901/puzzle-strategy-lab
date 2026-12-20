@@ -5,6 +5,7 @@
  * 스킨·명암 결정: index.html 인라인 스크립트, src/lib/appearance.ts
  */
 @import './skins/notebook.css';
+@import './skins/club.css';
 
 :root {
   /* 본문·제목 글꼴, 모서리, 바탕 무늬는 스킨마다 다르므로 스킨 파일에 둔다 (plan.md 16.2) */

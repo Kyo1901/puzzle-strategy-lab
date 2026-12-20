@@ -46,7 +46,7 @@ describe('appearance', () => {
   })
 
   it('이 빌드에 없는 스킨이 저장돼 있으면 기본 스킨으로 돌아간다', () => {
-    localStorage.setItem(SKIN_STORAGE_KEY, 'club')
+    localStorage.setItem(SKIN_STORAGE_KEY, 'neon')
     expect(resolveSkin()).toBe('notebook')
   })
 
@@ -55,8 +55,12 @@ describe('appearance', () => {
     expect(document.documentElement.dataset.skin).toBe('notebook')
     expect(localStorage.getItem(SKIN_STORAGE_KEY)).toBe('notebook')
 
-    setSkin('tiles' as Skin)
-    expect(document.documentElement.dataset.skin).toBe('notebook')
+    setSkin('club')
+    expect(document.documentElement.dataset.skin).toBe('club')
+    expect(resolveSkin()).toBe('club')
+
+    setSkin('neon' as Skin)
+    expect(document.documentElement.dataset.skin).toBe('club')
   })
 
   it('setThemeChoice: 고른 값을 저장하고, system 은 저장값을 지운다', () => {
