@@ -14,7 +14,7 @@
 .hi { fill: color-mix(in srgb, var(--color-accent) 18%, var(--kakuro-white)); stroke: var(--color-border); stroke-width: 1; }
 .region { fill: color-mix(in srgb, var(--color-text-subtle) 30%, var(--kakuro-white)); stroke: var(--color-border); stroke-width: 1; }
 .value { fill: var(--color-text); font: 500 20px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
-.valueOn { fill: #fff; font-weight: 700; }
+.valueOn { fill: var(--color-on-accent); font-weight: 700; }
 .placeDot { fill: var(--color-success); }
 .mini { fill: var(--color-text-muted); font: 500 10.5px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
 .miniOut { fill: var(--color-danger); font-weight: 700; }

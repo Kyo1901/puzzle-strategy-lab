@@ -37,7 +37,7 @@
 .colorButtons button:hover,
 .actions button:hover:not(:disabled) { border-color: var(--color-text-subtle); }
 .actions button:disabled { opacity: 0.4; cursor: default; }
-.actions .primary { border-color: transparent; background: var(--color-accent-strong); color: #fff; font-weight: 600; }
+.actions .primary { border-color: transparent; background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 600; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(220px, 300px); gap: var(--space-6); align-items: start; }
 

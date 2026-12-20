@@ -53,7 +53,7 @@
 
 .tGiven { fill: var(--color-text-subtle); }
 .tCand { fill: var(--color-text); }
-.tBase { fill: #fff; font-weight: 700; }
+.tBase { fill: var(--color-on-accent); font-weight: 700; }
 .tRing { fill: var(--color-accent); font-weight: 700; }
 .tElim { fill: var(--color-danger); font-weight: 700; }
 
@@ -182,7 +182,7 @@
   color: var(--color-text);
 }
 
-.mini i.hl { background: var(--color-accent-strong); color: #fff; font-weight: 700; border-radius: 2px; }
+.mini i.hl { background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 700; border-radius: 2px; }
 .mini i.rm { background: var(--ex-elim-soft); color: var(--color-danger); text-decoration: line-through; border-radius: 2px; }
 
 .miniPlaced {

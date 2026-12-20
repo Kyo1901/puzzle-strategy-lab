@@ -139,7 +139,7 @@
 
 .noteEvidence {
   background: var(--color-hint);
-  color: #111 !important;
+  color: var(--color-on-accent) !important;
   font-weight: 700;
 }
 
@@ -342,7 +342,7 @@
 .primary {
   border: 1px solid var(--color-accent-strong);
   background: var(--color-accent-strong);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .secondary {
