@@ -23,14 +23,14 @@ const GROUPS = [{ docs: KAKURO_DOCS }]
 export default function KakuroLearnDoc({ slug }: { slug: string }) {
   const doc = findKakuroDoc(slug)
   if (!doc) return <NotFoundPage />
-  const ladder = doc.ladder ? ` · 풀이 사다리 ${doc.ladder}단계` : ''
+  const ladder = doc.ladder ? `, 풀이 사다리 ${doc.ladder}단계` : ''
   return (
     <LearnDocLayout
       base="/kakuro/learn"
       homeLabel="가쿠로 학습"
       groups={GROUPS}
       doc={doc}
-      eyebrow={`가쿠로 학습 · ${doc.no}/${KAKURO_DOCS.length}${ladder}`}
+      meta={`${doc.no}편 / 전체 ${KAKURO_DOCS.length}편${ladder}`}
       Content={CONTENT[doc.slug]}
       components={MDX_COMPONENTS}
       practice={doc.practice.map((p) => ({ label: p.label, href: `/kakuro/play/${p.difficulty}` }))}

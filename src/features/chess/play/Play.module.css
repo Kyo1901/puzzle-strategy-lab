@@ -1,22 +1,23 @@
-/* ───────── 체스 PC 대전 ───────── */
-.eyebrow { margin: 0 0 var(--space-2); font: 500 0.75rem var(--font-mono); letter-spacing: 0.06em; color: var(--color-accent); }
+/* ───────── 체스 PC 대전 (plan.md 15.4) ───────── */
 .title { margin: 0 0 var(--space-3); font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 800; }
 
 .levels { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
 
 .levels a {
-  padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-bottom: 2px solid transparent;
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 .levels a:hover { text-decoration: none; color: var(--color-text); }
-.levels a[aria-current='page'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 600; }
+.levels a[aria-current='page'] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: 600; }
 
-.setup { max-width: 520px; padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
-.setup h2 { margin: 0 0 var(--space-3); font-size: 1.05rem; }
+.setup { max-width: 520px; padding: var(--space-4) 0; border-top: 1.5px solid var(--color-rule); }
+.setup h2 { margin: 0 0 var(--space-3); font-size: 1.25rem; }
 .colorButtons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .colorButtons button,
@@ -24,10 +25,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid var(--color-border);
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: 0.875rem;
@@ -35,9 +37,9 @@
 }
 
 .colorButtons button:hover,
-.actions button:hover:not(:disabled) { border-color: var(--color-text-subtle); }
+.actions button:hover:not(:disabled) { background: var(--color-accent-soft); }
 .actions button:disabled { opacity: 0.4; cursor: default; }
-.actions .primary { border-color: transparent; background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 600; }
+.actions .primary { border-color: var(--color-accent-strong); background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 600; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(220px, 300px); gap: var(--space-6); align-items: start; }
 
@@ -49,7 +51,7 @@
 
 .panel { display: grid; gap: var(--space-3); }
 .status { margin: 0; font-weight: 600; }
-.result { margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+.result { margin: 0; padding: var(--space-2) 0 0; border-top: 1.5px solid var(--color-accent); color: var(--color-accent); font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
 .notice { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); }
 
 .moves {
@@ -58,7 +60,7 @@
   padding: var(--space-2);
   overflow-y: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-top: 1.5px solid var(--color-rule);
   background: var(--color-surface);
   list-style: none;
   font: 500 0.85rem var(--font-mono);

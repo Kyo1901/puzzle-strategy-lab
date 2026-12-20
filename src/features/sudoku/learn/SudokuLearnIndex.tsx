@@ -26,7 +26,6 @@ export function SudokuLearnIndex() {
 
   return (
     <>
-      <p className={styles.eyebrow}>스도쿠 학습</p>
       <h1 className={styles.docTitle}>논리 기법 사다리</h1>
       <p className={styles.lead}>
         스도쿠의 모든 기법은 “행·열·박스에 1~9가 한 번씩” 이라는 규칙 하나에서 나옵니다. 할 수 있는 일은{' '}

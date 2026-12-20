@@ -25,7 +25,7 @@ const GROUPS = [{ docs: SUDOKU_DOCS }]
 export function SudokuLearnDoc({ slug }: { slug: string }) {
   const doc = findDoc(slug)
   if (!doc) return <NotFoundPage />
-  const ladder = doc.ladder ? ` · 풀이 사다리 ${doc.ladder}단계` : ''
+  const ladder = doc.ladder ? `, 풀이 사다리 ${doc.ladder}단계` : ''
 
   return (
     <LearnDocLayout
@@ -33,7 +33,7 @@ export function SudokuLearnDoc({ slug }: { slug: string }) {
       homeLabel="스도쿠 학습"
       groups={GROUPS}
       doc={doc}
-      eyebrow={`스도쿠 학습 · ${doc.no}/${SUDOKU_DOCS.length}${ladder}`}
+      meta={`${doc.no}편 / 전체 ${SUDOKU_DOCS.length}편${ladder}`}
       Content={CONTENT[doc.slug]}
       components={MDX_COMPONENTS}
       practice={doc.practice.map((p) => ({ label: p.label, href: practiceHref(p) }))}

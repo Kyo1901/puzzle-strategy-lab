@@ -57,8 +57,8 @@ export interface LearnDocLayoutProps {
   groups: readonly DocGroup[]
   /** 지금 문서 */
   doc: LearnDocMeta
-  /** 제목 위 작은 글 (예: 체스 학습 · 오프닝 · 3/13) */
-  eyebrow: string
+  /** 제목 아래 문서 위치 정보 (예: 오프닝, 3편 / 전체 13편) */
+  meta: string
   /** 지연 로드한 MDX 본문 */
   Content: ComponentType<ComponentPropsWithoutRef<MDXContent>>
   /** MDX 에 넘길 컴포넌트 (BASE_MDX_COMPONENTS 포함) */
@@ -77,7 +77,7 @@ export function LearnDocLayout({
   homeLabel,
   groups,
   doc,
-  eyebrow,
+  meta,
   Content,
   components,
   practice,
@@ -112,8 +112,8 @@ export function LearnDocLayout({
       </nav>
 
       <article className={styles.article}>
-        <p className={styles.eyebrow}>{eyebrow}</p>
         <h1 className={styles.docTitle}>{doc.title}</h1>
+        <p className={styles.docMeta}>{meta}</p>
 
         <div className={styles.prose}>
           <Suspense fallback={<p role="status">문서를 불러오는 중…</p>}>

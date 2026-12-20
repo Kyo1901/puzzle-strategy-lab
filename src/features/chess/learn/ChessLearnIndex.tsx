@@ -15,7 +15,6 @@ export default function ChessLearnIndex() {
   const map = useMemo(() => buildAreaMap(stats ? themeAccuracy(stats.puzzleStats, stats.puzzleLog) : []), [stats])
   return (
     <>
-      <p className={styles.eyebrow}>체스 학습</p>
       <h1 className={styles.docTitle}>보드 읽기부터 엔드게임까지</h1>
       <p className={styles.lead}>
         처음에는 <b>오프닝 5원칙으로 10수를 두는 것</b>, 그리고 <b>백 오프닝 하나와 흑 대응 둘</b>만 익히면 충분합니다. 수를

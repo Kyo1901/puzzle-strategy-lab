@@ -176,8 +176,7 @@ export default function EngineGame({
 
   const header = (
     <>
-      <p className={styles.eyebrow}>체스 · PC 대전</p>
-      <h1 className={styles.title}>{engineName}</h1>
+      <h1 className={styles.title}>PC 대전, {level.label}</h1>
       <nav className={styles.levels} aria-label="난이도">
         {DIFFICULTIES.map((d) => (
           <Link key={d} to={`/chess/play/${d}`} aria-current={d === difficulty ? 'page' : undefined}>
