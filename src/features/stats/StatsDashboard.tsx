@@ -8,13 +8,20 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import { ENGINE_LEVELS } from '../../core/chess/levels'
 import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
-import { DIFFICULTIES } from '../../core/types'
+import { DIFFICULTIES, type Difficulty } from '../../core/types'
 import { clearAll, importAll } from '../../lib/storage'
 import { docForTechnique } from '../sudoku/learn/docs'
 import {
   activityStreak,
   dailyActivity,
   engineRecord,
+  MIN_WEEKLY_ATTEMPTS,
+  periodRange,
+  statsFromLog,
+  weeklyPuzzleAccuracy,
+  weeklySudokuMedian,
+  withinPeriod,
+  type Period,
   puzzleByDifficulty,
   sudokuByDifficulty,
   techniqueMastery,
@@ -27,11 +34,12 @@ import { downloadBackup, hasAnyData, loadDashboardData, parseBackup, type Dashbo
 import { ActivityGrid } from './parts/ActivityGrid'
 import { BarList } from './parts/BarList'
 import { SummaryTiles } from './parts/SummaryTiles'
-import { WdlBar, WdlLegend } from './parts/WdlBar'
+import { WdlLegend, WdlList } from './parts/WdlBar'
+import { ChartCard } from './parts/ChartCard'
+import { LineChart, type LineSeries } from './parts/LineChart'
+import { PeriodFilter } from './parts/PeriodFilter'
 import styles from './Stats.module.css'
 
-/** 활동 그림 주 수 */
-const WEEKS = 12
 /** "다시 연습" 추천에 필요한 최소 시도 수 (너무 적으면 정답률이 의미 없음) */
 const WEAK_MIN_ATTEMPTS = 3
 /** 최근 대국 표시 수 */
@@ -137,24 +145,78 @@ export default function StatsDashboard({ now }: { now?: number }) {
   )
 }
 
+/** 난이도별 추이 선 색·점 모양 (dataviz 검증: 라이트·다크 인접 쌍 통과, 색 외에 점 모양으로도 구분) */
+const DIFFICULTY_LINE: Record<Difficulty, { color: string; marker: LineSeries['marker'] }> = {
+  easy: { color: 'var(--chart-easy)', marker: 'circle' },
+  medium: { color: 'var(--chart-medium)', marker: 'square' },
+  hard: { color: 'var(--chart-hard)', marker: 'triangle' },
+  expert: { color: 'var(--chart-expert)', marker: 'diamond' },
+}
+
+/** 기간 이름 */
+const PERIOD_TEXT: Record<Period, string> = { w4: '최근 4주', w12: '최근 12주', all: '전체' }
+
+/**
+ * 스도쿠 시간 축: 5분(1시간 넘으면 15분) 단위로 올림, 눈금은 6개 이하.
+ * @param maxMs 가장 큰 값
+ */
+function minutesAxis(maxMs: number): { yMax: number; ticks: number[] } {
+  const unit = maxMs > 60 * 60_000 ? 15 : 5
+  let top = Math.max(10, Math.ceil(maxMs / 60_000 / unit) * unit)
+  let tick = unit
+  // 눈금이 너무 많으면 4칸으로 나누되, 눈금이 단위의 배수가 되도록 위를 맞춘다
+  if (top / unit > 6) {
+    top = Math.ceil(top / (4 * unit)) * 4 * unit
+    tick = top / 4
+  }
+  const ticks: number[] = []
+  for (let m = 0; m <= top; m += tick) ticks.push(m * 60_000)
+  return { yMax: top * 60_000, ticks }
+}
+
 /** 기록이 있을 때의 본문 */
-function Dashboard({ data, now }: { data: DashboardData; now: number }) {
-  // 마지막 열이 이번 주가 되도록, 첫 날을 (WEEKS-1)주 전 일요일로 맞춘다
-  const dayCount = 7 * (WEEKS - 1) + new Date(now).getDay() + 1
+function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
+  const [period, setPeriod] = useState<Period>('w12')
+
+  // 가장 오래된 기록 시각 ('전체' 기간의 주 수 계산용)
+  const oldest = useMemo(() => {
+    const times = [...all.sudoku.map((r) => r.finishedAt), ...all.puzzleLog.map((a) => a.at), ...all.games.map((g) => g.finishedAt)]
+    return times.length ? Math.min(...times) : undefined
+  }, [all])
+  const { since, weeks } = periodRange(period, now, oldest)
+
+  // 기간 안의 기록 (아래 모든 영역이 같은 조각을 쓴다)
+  const data = useMemo<DashboardData>(() => {
+    const puzzleLog = withinPeriod(all.puzzleLog, (a) => a.at, since)
+    return {
+      sudoku: withinPeriod(all.sudoku, (r) => r.finishedAt, since),
+      // 누계에는 시각이 없으므로, 기간을 좁히면 로그로 다시 만든다
+      puzzleStats: since === undefined ? all.puzzleStats : statsFromLog(puzzleLog),
+      puzzleLog,
+      games: withinPeriod(all.games, (g) => g.finishedAt, since),
+    }
+  }, [all, since])
+
+  // 마지막 열이 이번 주가 되도록, 첫 날을 (weeks-1)주 전 월요일로 맞춘다
+  const dayCount = 7 * (weeks - 1) + ((new Date(now).getDay() + 6) % 7) + 1
   const view = useMemo(
     () => ({
       days: dailyActivity({ sudoku: data.sudoku, puzzles: data.puzzleLog, games: data.games }, dayCount, now),
+      // 연속 활동은 기간과 무관하게 최근 1년으로 센다
+      streak: activityStreak(dailyActivity({ sudoku: all.sudoku, puzzles: all.puzzleLog, games: all.games }, 366, now)),
       byDifficulty: sudokuByDifficulty(data.sudoku),
       mastery: techniqueMastery(data.sudoku).filter((t) => t.solved > 0),
       untagged: untaggedCount(data.sudoku),
       themes: themeAccuracy(data.puzzleStats, data.puzzleLog).filter((t) => t.attempts > 0),
       puzzleDiff: puzzleByDifficulty(data.puzzleLog),
       engine: engineRecord(data.games),
+      puzzleTrend: weeklyPuzzleAccuracy(data.puzzleLog, weeks, now),
+      sudokuTrend: weeklySudokuMedian(data.sudoku, weeks, now),
     }),
-    [data, now, dayCount],
+    [data, all, now, dayCount, weeks],
   )
 
-  if (!hasAnyData(data)) {
+  if (!hasAnyData(all)) {
     return (
       <div className={styles.empty}>
         <p>아직 기록이 없습니다. 문제를 풀거나 대국을 마치면 여기에 쌓입니다.</p>
@@ -173,27 +235,117 @@ function Dashboard({ data, now }: { data: DashboardData; now: number }) {
     (a, d) => ({ win: a.win + view.engine[d].win, draw: a.draw + view.engine[d].draw, loss: a.loss + view.engine[d].loss }),
     { win: 0, draw: 0, loss: 0 },
   )
-  const weekSolved = data.sudoku.filter((r) => r.finishedAt > now - 7 * 24 * 3600 * 1000).length
   const weak = weakThemes(view.themes)
+  const sudokuAxis = minutesAxis(
+    Math.max(0, ...DIFFICULTIES.flatMap((d) => view.sudokuTrend[d].map((p) => p.value ?? 0))),
+  )
+  const hasSudokuTrend = DIFFICULTIES.some((d) => view.sudokuTrend[d].some((p) => p.value !== undefined))
+  const hasPuzzleTrend = view.puzzleTrend.some((p) => p.value !== undefined)
 
   return (
     <>
+      <PeriodFilter value={period} onChange={setPeriod} />
       <SummaryTiles
         tiles={[
-          { label: '스도쿠 완료', value: String(data.sudoku.length), sub: `최근 7일 ${weekSolved}` },
+          { label: '스도쿠 완료', value: String(data.sudoku.length), sub: PERIOD_TEXT[period] },
           {
             label: '퍼즐 정답률',
             value: formatPercent(puzzleTotals.attempts ? puzzleTotals.solved / puzzleTotals.attempts : undefined),
             sub: `${puzzleTotals.attempts}문제 시도`,
           },
           { label: 'PC 대전', value: `${wdlTotal.win}-${wdlTotal.draw}-${wdlTotal.loss}`, sub: `${games}판 · 승-무-패` },
-          { label: '연속 활동', value: `${activityStreak(view.days)}일`, sub: '오늘 또는 어제까지' },
+          { label: '연속 활동', value: `${view.streak}일`, sub: '오늘 또는 어제까지 (기간 무관)' },
         ]}
       />
 
       <section className={styles.section} aria-labelledby="stats-activity">
         <h2 id="stats-activity">활동</h2>
-        <ActivityGrid days={view.days} />
+        <ActivityGrid key={period} days={view.days} />
+      </section>
+
+      <section className={styles.section} aria-labelledby="stats-trend">
+        <h2 id="stats-trend">추이 (주 단위)</h2>
+        <div className={styles.chartGrid}>
+          <ChartCard
+            title="퍼즐 정답률"
+            chart={
+              hasPuzzleTrend ? (
+                <LineChart
+                  label="주별 체스 퍼즐 정답률"
+                  series={[{ key: 'accuracy', label: '정답률', color: 'var(--chart-value)', marker: 'circle', points: view.puzzleTrend }]}
+                  yMax={1}
+                  yTicks={[0, 0.25, 0.5, 0.75, 1]}
+                  format={(v) => formatPercent(v)}
+                  nLabel="문제"
+                />
+              ) : (
+                <p className={styles.emptyInline}>한 주에 {MIN_WEEKLY_ATTEMPTS}문제 이상 풀면 점이 찍힙니다.</p>
+              )
+            }
+            table={
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">주 (월요일)</th>
+                    <th scope="col">시도</th>
+                    <th scope="col">정답률</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {view.puzzleTrend.map((p) => (
+                    <tr key={p.week}>
+                      <td>{p.week}</td>
+                      <td>{p.n}</td>
+                      <td>{formatPercent(p.value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            }
+          />
+          <ChartCard
+            title="스도쿠 풀이 시간 (중앙값)"
+            chart={
+              hasSudokuTrend ? (
+                <LineChart
+                  label="주별 난이도별 스도쿠 풀이 시간 중앙값"
+                  series={DIFFICULTIES.map((d) => ({ key: d, label: d, ...DIFFICULTY_LINE[d], points: view.sudokuTrend[d] }))}
+                  yMax={sudokuAxis.yMax}
+                  yTicks={sudokuAxis.ticks}
+                  format={(v) => formatDuration(v)}
+                  nLabel="판"
+                />
+              ) : (
+                <p className={styles.emptyInline}>이 기간에 완료한 스도쿠가 없습니다.</p>
+              )
+            }
+            table={
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">주 (월요일)</th>
+                    {DIFFICULTIES.map((d) => (
+                      <th key={d} scope="col">
+                        {d}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {view.sudokuTrend.easy.map((p, i) => (
+                    <tr key={p.week}>
+                      <td>{p.week}</td>
+                      {DIFFICULTIES.map((d) => {
+                        const q = view.sudokuTrend[d][i]
+                        return <td key={d}>{q.n ? `${formatDuration(q.value)} (${q.n})` : '–'}</td>
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            }
+          />
+        </div>
       </section>
 
       <section className={styles.section} aria-labelledby="stats-sudoku">
@@ -307,11 +459,7 @@ function Dashboard({ data, now }: { data: DashboardData; now: number }) {
         ) : (
           <>
             <WdlLegend />
-            <ul className={styles.bars} aria-label="난이도별 승무패">
-              {DIFFICULTIES.map((d) => (
-                <WdlBar key={d} label={`${ENGINE_LEVELS[d].label} (${d})`} wdl={view.engine[d]} />
-              ))}
-            </ul>
+            <WdlList label="난이도별 승무패" rows={DIFFICULTIES.map((d) => ({ key: d, label: `${ENGINE_LEVELS[d].label} (${d})`, wdl: view.engine[d] }))} />
             <h3>최근 대국</h3>
             <div className={styles.tableWrap}>
               <table className={styles.table}>

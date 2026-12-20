@@ -129,8 +129,8 @@ describe('활동 집계', () => {
       now,
     )
     expect(days).toHaveLength(7)
-    expect(days.at(-1)).toEqual({ date: '2026-12-19', count: 1 })
-    expect(days.at(-2)).toEqual({ date: '2026-12-18', count: 2 })
+    expect(days.at(-1)).toEqual({ date: '2026-12-19', count: 1, sudoku: 1, puzzles: 0, games: 0 })
+    expect(days.at(-2)).toEqual({ date: '2026-12-18', count: 2, sudoku: 0, puzzles: 2, games: 0 })
     expect(days[0].date).toBe('2026-12-13')
     expect(days.reduce((a, d) => a + d.count, 0)).toBe(3)
   })
@@ -142,7 +142,7 @@ describe('활동 집계', () => {
   })
 
   it('연속 활동 일수: 오늘이 비어 있으면 어제까지 센다', () => {
-    const mk = (...c: number[]) => c.map((count, i) => ({ date: String(i), count }))
+    const mk = (...c: number[]) => c.map((count, i) => ({ date: String(i), count, sudoku: count, puzzles: 0, games: 0 }))
     expect(activityStreak(mk(1, 0, 1, 1, 1))).toBe(3)
     expect(activityStreak(mk(1, 1, 0))).toBe(2)
     expect(activityStreak(mk(1, 0, 0))).toBe(0)
