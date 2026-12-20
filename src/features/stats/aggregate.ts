@@ -69,8 +69,32 @@ export interface WDL {
 export interface DayCount {
   /** 로컬 날짜 YYYY-MM-DD */
   date: string
+  /** 전체 활동 수 (= sudoku + puzzles + games) */
   count: number
+  /** 스도쿠 완료 수 */
+  sudoku: number
+  /** 퍼즐 시도 수 */
+  puzzles: number
+  /** 끝낸 대국 수 */
+  games: number
 }
+
+/** 주 하나의 값 (추이 차트 점) */
+export interface WeekPoint {
+  /** 그 주 월요일의 로컬 날짜 YYYY-MM-DD */
+  week: string
+  /** 표본 수 (퍼즐 시도 수 / 스도쿠 완료 수) */
+  n: number
+  /** 값 (정답률 0~1 또는 중앙값 ms). 표본이 기준보다 적으면 undefined */
+  value?: number
+}
+
+/** 대시보드 기간 */
+export type Period = 'w4' | 'w12' | 'all'
+
+/** 기간별 주 수 ('all' 은 기록 범위에 맞추되 상한 52주) */
+export const PERIOD_WEEKS: Record<Exclude<Period, 'all'>, number> = { w4: 4, w12: 12 }
+export const MAX_WEEKS = 52
 
 /** 활동 집계 입력 */
 export interface ActivityInput {
@@ -202,13 +226,17 @@ export function dayKey(ms: number): string {
  * @param now 기준 시각 (테스트 고정용)
  */
 export function dailyActivity(input: ActivityInput, days: number, now: number): DayCount[] {
-  const counts = new Map<string, number>()
-  const times = [
-    ...input.sudoku.map((r) => r.finishedAt),
-    ...input.puzzles.map((a) => a.at),
-    ...input.games.map((g) => g.finishedAt),
-  ]
-  for (const t of times) counts.set(dayKey(t), (counts.get(dayKey(t)) ?? 0) + 1)
+  // 날짜별 종류별 수
+  const counts = new Map<string, { sudoku: number; puzzles: number; games: number }>()
+  const bump = (t: number, kind: 'sudoku' | 'puzzles' | 'games') => {
+    const key = dayKey(t)
+    const c = counts.get(key) ?? { sudoku: 0, puzzles: 0, games: 0 }
+    c[kind] += 1
+    counts.set(key, c)
+  }
+  input.sudoku.forEach((r) => bump(r.finishedAt, 'sudoku'))
+  input.puzzles.forEach((a) => bump(a.at, 'puzzles'))
+  input.games.forEach((g) => bump(g.finishedAt, 'games'))
 
   const out: DayCount[] = []
   // 정오 기준으로 하루씩 거슬러 올라가 서머타임 경계에서도 날짜가 겹치지 않게 한다
@@ -216,7 +244,8 @@ export function dailyActivity(input: ActivityInput, days: number, now: number): 
   const noon = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12).getTime()
   for (let i = days - 1; i >= 0; i--) {
     const date = dayKey(noon - i * DAY_MS)
-    out.push({ date, count: counts.get(date) ?? 0 })
+    const c = counts.get(date) ?? { sudoku: 0, puzzles: 0, games: 0 }
+    out.push({ date, count: c.sudoku + c.puzzles + c.games, ...c })
   }
   return out
 }
@@ -231,4 +260,111 @@ export function activityStreak(days: DayCount[]): number {
   let streak = 0
   for (; i >= 0 && days[i].count > 0; i--) streak += 1
   return streak
+}
+
+/**
+ * 기간 필터: since 이후(포함) 기록만 남긴다.
+ * @param rows 기록
+ * @param at 기록의 시각 꺼내기
+ * @param since 시작 시각 (epoch ms). undefined 면 전체
+ */
+export function withinPeriod<T>(rows: readonly T[], at: (row: T) => number, since: number | undefined): T[] {
+  return since === undefined ? [...rows] : rows.filter((r) => at(r) >= since)
+}
+
+/** 그 시각이 속한 주의 월요일 0시 (로컬) */
+export function weekStart(ms: number): number {
+  const d = new Date(ms)
+  const back = (d.getDay() + 6) % 7 // 월=0 … 일=6
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime()
+}
+
+/**
+ * 최근 weeks 주의 월요일 목록 (오래된 주부터, 마지막이 이번 주).
+ * Date 생성자로 날짜를 빼서 서머타임 경계에서도 월요일이 유지된다.
+ */
+export function recentWeeks(weeks: number, now: number): number[] {
+  const last = new Date(weekStart(now))
+  return Array.from({ length: weeks }, (_, i) =>
+    new Date(last.getFullYear(), last.getMonth(), last.getDate() - 7 * (weeks - 1 - i)).getTime(),
+  )
+}
+
+/**
+ * 기간 → 시작 시각과 주 수. 'all' 은 가장 오래된 기록이 있는 주부터 (최소 4주, 최대 52주).
+ * @param period 기간
+ * @param now 기준 시각
+ * @param oldest 가장 오래된 기록 시각 (없으면 undefined)
+ */
+export function periodRange(period: Period, now: number, oldest: number | undefined): { since: number | undefined; weeks: number } {
+  if (period !== 'all') {
+    const weeks = PERIOD_WEEKS[period]
+    return { since: recentWeeks(weeks, now)[0], weeks }
+  }
+  const span = oldest === undefined ? 4 : Math.floor((weekStart(now) - weekStart(oldest)) / (7 * DAY_MS)) + 1
+  return { since: undefined, weeks: Math.min(MAX_WEEKS, Math.max(4, span)) }
+}
+
+/** 주별로 묶어 점을 만든다 (공통 뼈대) */
+function weekly<T>(rows: readonly T[], at: (r: T) => number, weeks: number, now: number, value: (group: T[]) => number | undefined): WeekPoint[] {
+  const starts = recentWeeks(weeks, now)
+  const groups = new Map<number, T[]>(starts.map((w) => [w, []]))
+  for (const r of rows) groups.get(weekStart(at(r)))?.push(r)
+  return starts.map((w) => {
+    const g = groups.get(w) ?? []
+    return { week: dayKey(w), n: g.length, value: value(g) }
+  })
+}
+
+/** 주간 정답률 점을 찍는 최소 시도 수 (너무 적으면 들쭉날쭉해 생략) */
+export const MIN_WEEKLY_ATTEMPTS = 3
+
+/**
+ * 체스 퍼즐 주간 정답률
+ * @param log 시도 로그
+ * @param weeks 주 수
+ * @param now 기준 시각
+ */
+export function weeklyPuzzleAccuracy(log: readonly PuzzleAttempt[], weeks: number, now: number): WeekPoint[] {
+  return weekly(log, (a) => a.at, weeks, now, (g) =>
+    g.length >= MIN_WEEKLY_ATTEMPTS ? g.filter((a) => a.clean).length / g.length : undefined,
+  )
+}
+
+/**
+ * 스도쿠 난이도별 주간 풀이 시간 중앙값
+ * @param records 스도쿠 완료 기록
+ * @param weeks 주 수
+ * @param now 기준 시각
+ */
+export function weeklySudokuMedian(records: readonly SolveRecord[], weeks: number, now: number): Record<Difficulty, WeekPoint[]> {
+  const out = {} as Record<Difficulty, WeekPoint[]>
+  for (const d of DIFFICULTIES) {
+    out[d] = weekly(
+      records.filter((r) => r.difficulty === d),
+      (r) => r.finishedAt,
+      weeks,
+      now,
+      (g) => (g.length ? median(g.map((r) => r.durationMs).sort((a, b) => a - b)) : undefined),
+    )
+  }
+  return out
+}
+
+/**
+ * 시도 로그로 테마별 누계를 다시 만든다 (기간을 좁혔을 때 누계 대신 사용).
+ * @param log 기간 안의 시도 로그 (오래된 순)
+ */
+export function statsFromLog(log: readonly PuzzleAttempt[]): PuzzleStats {
+  const stats: PuzzleStats = {}
+  for (const a of log) {
+    const s = (stats[a.theme] ??= { attempts: 0, solved: 0, streak: 0, bestStreak: 0 })
+    s.attempts += 1
+    if (a.clean) {
+      s.solved += 1
+      s.streak += 1
+      s.bestStreak = Math.max(s.bestStreak, s.streak)
+    } else s.streak = 0
+  }
+  return stats
 }

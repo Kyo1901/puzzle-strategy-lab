@@ -47,7 +47,7 @@ describe('기록 대시보드', () => {
     // 요약 타일
     const tiles = await screen.findByText('스도쿠 완료')
     expect(tiles.nextElementSibling).toHaveTextContent('3')
-    expect(screen.getByText('퍼즐 정답률').nextElementSibling).toHaveTextContent('40%')
+    expect(screen.getByText('퍼즐 정답률', { selector: 'dt' }).nextElementSibling).toHaveTextContent('40%')
     expect(screen.getByText('PC 대전', { selector: 'dt' }).nextElementSibling).toHaveTextContent('1-0-1')
     expect(screen.getByText('연속 활동').nextElementSibling).toHaveTextContent('2일')
 
@@ -74,6 +74,44 @@ describe('기록 대시보드', () => {
     const engine = screen.getByRole('list', { name: '난이도별 승무패' })
     expect(within(engine).getByRole('img', { name: /입문.*1승 0무 0패/ })).toBeInTheDocument()
     expect(within(engine).getByRole('img', { name: /최강.*0승 0무 1패/ })).toBeInTheDocument()
+  })
+
+  it('기간을 바꾸면 모든 영역이 그 기간만 집계하고, 칸·차트를 키보드로 읽을 수 있다', async () => {
+    await addRecord({ game: 'sudoku', difficulty: 'easy', durationMs: 120_000, hintsUsed: 0, finishedAt: NOW - DAY, techniques: ['hiddenSingle'] })
+    await addRecord({ game: 'sudoku', difficulty: 'easy', durationMs: 300_000, hintsUsed: 0, finishedAt: NOW - 40 * DAY })
+    await addRecord({ game: 'sudoku', difficulty: 'hard', durationMs: 900_000, hintsUsed: 0, finishedAt: NOW - 200 * DAY })
+    renderDashboard()
+    const sudokuTile = await screen.findByText('스도쿠 완료')
+    // 기본 12주: 200일 전 기록 제외
+    expect(sudokuTile.nextElementSibling).toHaveTextContent('2')
+    expect(screen.getByRole('button', { name: '최근 12주' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: '최근 4주' }))
+    expect(sudokuTile.nextElementSibling).toHaveTextContent('1')
+    expect(within(screen.getByRole('table', { name: '난이도별 기록' })).getByRole('row', { name: /^easy/ })).toHaveTextContent('2:00')
+
+    fireEvent.click(screen.getByRole('button', { name: '전체' }))
+    expect(sudokuTile.nextElementSibling).toHaveTextContent('3')
+
+    // 활동 칸: 탭으로 들어오는 칸은 하나(오늘), 방향키 ↑ 로 어제 → 내역 툴팁
+    const grid = screen.getByRole('group', { name: /방향키로 날짜/ })
+    const focusable = grid.querySelectorAll('[tabindex="0"]')
+    expect(focusable).toHaveLength(1)
+    expect(focusable[0]).toHaveAttribute('data-date', '2026-12-19')
+    fireEvent.keyDown(grid, { key: 'ArrowUp' })
+    expect(screen.getByText('2026-12-18 · 스도쿠 1 · 퍼즐 0 · 대국 0')).toBeInTheDocument()
+
+    // 추이 차트: ← 로 마지막 주부터 읽기, 범례로 계열 끄기
+    const chart = screen.getByRole('group', { name: /스도쿠 풀이 시간 중앙값/ })
+    fireEvent.keyDown(chart, { key: 'ArrowLeft' })
+    expect(within(chart).getByRole('status')).toHaveTextContent(/12\/14 주/)
+    fireEvent.click(screen.getByRole('button', { name: 'hard' }))
+    expect(screen.getByRole('button', { name: 'hard' })).toHaveAttribute('aria-pressed', 'false')
+
+    // 표 보기
+    const toggles = screen.getAllByRole('button', { name: '표' })
+    fireEvent.click(toggles[1])
+    expect(screen.getByRole('columnheader', { name: '주 (월요일)' })).toBeInTheDocument()
   })
 
   it('전체 초기화는 확인 후 기록을 지운다', async () => {
