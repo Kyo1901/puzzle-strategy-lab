@@ -1,0 +1,10 @@
+/** 가쿠로 코어 공개 API */
+export * from './combos'
+export * from './board'
+export * from './grid'
+export { K_TECHNIQUES, K_TECHNIQUE_BY_ID, type KTechnique } from './techniques'
+export { nextStep, solveLogically, type KLogicalResult } from './logicalSolver'
+export { countSolutions, type BruteResult } from './bruteSolver'
+export { generateKakuro, makeShape, refineFill, toTokens, LADDER_OF, type ShapeOptions, type GenerateResult } from './generator'
+export { getKakuroHint, kakuroGridFromState, formatKakuroCandidates, type KakuroHint, type KakuroState } from './hint'
+export { kakuroModule, loadKakuroSet, boardOf, initialKakuroState } from './module'
