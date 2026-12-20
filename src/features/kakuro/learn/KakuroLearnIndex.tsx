@@ -13,7 +13,6 @@ export default function KakuroLearnIndex() {
   const map = useMemo(() => buildKakuroLadderMap(stats ? kakuroMastery(stats.kakuro) : []), [stats])
   return (
     <>
-      <p className={styles.eyebrow}>가쿠로 학습</p>
       <h1 className={styles.docTitle}>합으로 푸는 기법 사다리</h1>
       <p className={styles.lead}>
         가쿠로는 칸에 숫자를 주지 않고 <b>합</b>만 알려 줍니다. 그래서 모든 기법은 “이 칸 수와 이 합으로 만들 수 있는 숫자 묶음이 무엇인가”에서

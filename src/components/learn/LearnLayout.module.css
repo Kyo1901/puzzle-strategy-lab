@@ -1,4 +1,4 @@
-/* ───────── 게임 공용 학습 문서 레이아웃 (목차·본문·연습·이전/다음·목록) ───────── */
+/* ───────── 게임 공용 학습 문서 레이아웃 (목차·본문·연습·이전/다음·목록), plan.md 15.4 ───────── */
 
 /* ── 문서 레이아웃 ── */
 .docLayout {
@@ -11,7 +11,7 @@
 @media (max-width: 860px) {
   .docLayout { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   /* 좁은 화면에서는 목차를 본문 아래로 내려 첫 화면에 본문이 보이게 한다 */
-  .toc { position: static !important; order: 2; padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
+  .toc { position: static !important; order: 2; padding-top: var(--space-5); border-top: 1.5px solid var(--color-rule); }
 }
 
 .toc {
@@ -22,52 +22,49 @@
 
 .toc ol { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
 
+/* 목차: 괘선 리스트, 지금 문서는 잉크 밑줄 대신 왼쪽 굵은 잉크 괘선 */
 .toc a {
   display: flex;
   gap: var(--space-2);
-  padding: 6px var(--space-2);
-  border-radius: var(--radius-sm);
+  padding: 7px var(--space-2);
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-text-muted);
 }
 
-.toc a:hover { color: var(--color-text); text-decoration: none; background: var(--color-surface-2); }
-.toc a[aria-current='page'] { color: var(--color-accent); background: var(--color-accent-soft); font-weight: 600; }
-.tocHome { font-weight: 700; color: var(--color-text) !important; }
-.tocNo { min-width: 1.5em; font-family: var(--font-mono); color: var(--color-text-subtle); }
+.toc a:hover { color: var(--color-text); text-decoration: none; background: var(--color-accent-soft); }
+.toc a[aria-current='page'] { color: var(--color-accent); font-weight: 600; box-shadow: inset 2px 0 0 var(--color-accent); }
+.tocHome { display: block; padding-bottom: var(--space-2) !important; border-bottom: 1.5px solid var(--color-rule) !important; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--color-text) !important; }
+.tocNo { min-width: 1.5em; font-family: var(--font-display); color: var(--color-text-subtle); }
 
-.article { max-width: 760px; }
+/* 본문 폭: 한 줄 약 68자 */
+.article { max-width: 44rem; }
 
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  font: 500 0.75rem var(--font-mono);
-  letter-spacing: 0.06em;
-  color: var(--color-accent);
-}
-
-.docTitle { margin: 0 0 var(--space-4); font-size: clamp(1.75rem, 3.5vw, 2.25rem); font-weight: 800; }
-.lead { margin: 0 0 var(--space-6); color: var(--color-text-muted); max-width: 680px; }
+.docTitle { margin: 0 0 var(--space-2); font-size: clamp(1.9rem, 3.5vw, 2.5rem); font-weight: 800; }
+.docMeta { margin: 0 0 var(--space-6); padding-bottom: var(--space-3); border-bottom: 1.5px solid var(--color-rule); color: var(--color-text-muted); font-size: 0.9rem; }
+.lead { margin: 0 0 var(--space-6); color: var(--color-text-muted); max-width: 42rem; font-size: 1.05rem; }
 
 /* ── MDX 본문 ── */
 .prose { line-height: 1.8; word-break: keep-all; overflow-wrap: break-word; }
-.prose h2 { margin: var(--space-7) 0 var(--space-2); font-size: 1.35rem; scroll-margin-top: 80px; }
-.prose h3 { margin: var(--space-6) 0 var(--space-2); font-size: 1.1rem; scroll-margin-top: 80px; }
+.prose h2 { margin: var(--space-7) 0 var(--space-2); font-size: 1.5rem; font-weight: 700; scroll-margin-top: 80px; }
+.prose h3 { margin: var(--space-6) 0 var(--space-2); font-size: 1.15rem; font-weight: 700; scroll-margin-top: 80px; }
 .prose p { margin: var(--space-2) 0; }
 .prose li { margin: 4px 0; }
-.prose code { font: 500 0.9em var(--font-mono); background: var(--color-surface-2); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+.prose code { font: 500 0.9em var(--font-mono); background: var(--color-surface-2); padding: 1px 5px; border-radius: var(--radius-sm); white-space: nowrap; }
 
 .tableWrap { overflow-x: auto; margin: var(--space-3) 0; }
 .tableWrap table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.55; }
+.tableWrap table { background: var(--color-surface); border-top: 1.5px solid var(--color-rule); border-bottom: 1.5px solid var(--color-rule); }
 .tableWrap th,
-.tableWrap td { padding: 8px 10px; border: 1px solid var(--color-border); text-align: left; vertical-align: top; }
-.tableWrap thead th { background: var(--color-surface-2); white-space: nowrap; }
-.tableWrap td { background: var(--color-surface); }
+.tableWrap td { padding: 8px 10px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.tableWrap thead th { border-bottom: 1px solid var(--color-rule); font-weight: 600; white-space: nowrap; }
 
+/* 메모: 잉크로 쓴 여백 메모 — 위아래 점선 괘선, 잉크 글자색 제목 없이 */
 .note {
-  margin: var(--space-4) 0;
-  padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--color-accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--color-accent-soft);
+  margin: var(--space-5) 0;
+  padding: var(--space-3) 0;
+  border-top: 1px dashed var(--color-accent);
+  border-bottom: 1px dashed var(--color-accent);
+  color: var(--color-text);
 }
 
 .note p { margin: 0; }
@@ -75,21 +72,20 @@
 /* ── 연습 버튼·이전/다음 ── */
 .practice {
   margin-top: var(--space-7);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  padding-top: var(--space-4);
+  border-top: 1.5px solid var(--color-rule);
 }
 
-.practice h2 { margin: 0 0 var(--space-3); font-size: 1rem; }
+.practice h2 { margin: 0 0 var(--space-3); font-size: 1.15rem; }
 .practice ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
 
 .practiceLink {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
   background: var(--color-accent-strong);
   color: var(--color-on-accent);
   font-size: 0.875rem;
@@ -103,54 +99,54 @@
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-6);
-  font-size: 0.9rem;
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--color-border);
+  font-size: 0.95rem;
 }
 
 .pager a { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-muted); }
 .pager a:hover { color: var(--color-accent); }
 
 /* ── 목록 화면 ── */
-.docList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); max-width: 760px; }
+/* 목록: 카드 대신 목차 괘선 줄 */
+.docList { list-style: none; margin: 0; padding: 0; max-width: 48rem; border-top: 1.5px solid var(--color-rule); }
 
 .docCard {
   display: grid;
-  grid-template-columns: 36px 1fr auto;
+  grid-template-columns: 2.5rem 1fr auto;
   gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
   color: inherit;
-  transition: border-color var(--duration) var(--ease), transform var(--duration) var(--ease);
 }
 
-.docCard:hover { text-decoration: none; border-color: var(--color-text-subtle); transform: translateX(2px); }
+.docCard:hover { text-decoration: none; background: var(--color-accent-soft); }
 
 .docNo {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font: 700 0.85rem var(--font-mono);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  text-align: right;
+  padding-right: var(--space-2);
 }
 
 .docBody { display: grid; gap: 2px; }
-.docBody span { font-size: 0.85rem; color: var(--color-text-muted); }
-.badge { font: 500 0.75rem var(--font-mono); color: var(--color-text-subtle); white-space: nowrap; }
+.docBody b { font-weight: 600; }
+.docBody span { font-size: 0.875rem; color: var(--color-text-muted); }
+.badge { font-size: 0.8rem; color: var(--color-text-subtle); white-space: nowrap; }
 
 /* ── 목차 그룹 (체스: 기본 이론·오프닝·전술…) ── */
 .tocGroup {
-  margin: var(--space-4) 0 0;
+  margin: var(--space-5) 0 0;
   padding: 0 var(--space-2);
-  font: 600 0.7rem var(--font-mono);
-  letter-spacing: 0.06em;
-  color: var(--color-text-subtle);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-.listGroup { margin: var(--space-6) 0 var(--space-3); font-size: 1rem; color: var(--color-text-muted); }
+.listGroup { margin: var(--space-7) 0 var(--space-2); font-size: 1.35rem; font-weight: 700; }
 .listGroup:first-of-type { margin-top: 0; }
 .practiceNote { margin: var(--space-3) 0 0; font-size: 0.85rem; color: var(--color-text-muted); }

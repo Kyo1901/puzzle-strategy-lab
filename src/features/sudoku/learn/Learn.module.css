@@ -12,7 +12,7 @@
   margin: var(--space-5) 0;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-top: 1.5px solid var(--color-rule);
   background: var(--color-surface);
 }
 
@@ -35,7 +35,7 @@
 .shade { fill: var(--ex-shade); }
 .shade2 { fill: var(--ex-shade2); }
 .gridThin { stroke: var(--color-border); stroke-width: 1; }
-.gridBold { stroke: var(--color-text-subtle); stroke-width: 2; }
+.gridBold { stroke: var(--color-rule); stroke-width: 2; }
 .outline { fill: none; stroke: var(--color-accent); stroke-width: 2.5; }
 
 .axis text {
@@ -46,13 +46,13 @@
 }
 
 .digit {
-  font: 500 17px var(--font-mono);
+  font: 500 18px var(--font-display);
   text-anchor: middle;
   dominant-baseline: central;
 }
 
 .tGiven { fill: var(--color-text-subtle); }
-.tCand { fill: var(--color-text); }
+.tCand { fill: var(--color-text); font-family: var(--font-sans); font-size: 15px; }
 .tBase { fill: var(--color-on-accent); font-weight: 700; }
 .tRing { fill: var(--color-accent); font-weight: 700; }
 .tElim { fill: var(--color-danger); font-weight: 700; }
@@ -89,9 +89,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
+  background: transparent;
   color: var(--color-text);
   cursor: pointer;
 }
@@ -155,7 +155,7 @@
   align-items: center;
   gap: 3px;
   min-width: 0;
-  font: 500 10px var(--font-mono);
+  font: 500 10px var(--font-mono); /* 칸 좌표 */
   color: var(--color-text-subtle);
 }
 
@@ -166,9 +166,8 @@
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   border: 1px solid var(--color-border);
-  border-radius: 5px;
-  background: var(--color-bg);
-  font: 500 clamp(7px, 2.1vw, 10px) / 1 var(--font-mono);
+  background: var(--color-surface);
+  font: 500 clamp(7px, 2.1vw, 10px) / 1 var(--font-sans);
   overflow: hidden;
 }
 
@@ -182,8 +181,8 @@
   color: var(--color-text);
 }
 
-.mini i.hl { background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 700; border-radius: 2px; }
-.mini i.rm { background: var(--ex-elim-soft); color: var(--color-danger); text-decoration: line-through; border-radius: 2px; }
+.mini i.hl { background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 700; }
+.mini i.rm { background: var(--ex-elim-soft); color: var(--color-danger); text-decoration: line-through; }
 
 .miniPlaced {
   display: flex;
@@ -193,7 +192,7 @@
   border-color: transparent;
 }
 
-.miniPlaced b { font: 500 clamp(14px, 4vw, 22px) var(--font-mono); color: var(--color-text-subtle); }
+.miniPlaced b { font: 600 clamp(14px, 4vw, 22px) var(--font-display); color: var(--color-text-subtle); }
 
 /* ── 체인 ── */
 .chain { display: grid; max-width: 480px; margin: var(--space-4) 0; }
@@ -204,7 +203,7 @@
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  font: 500 0.85rem var(--font-mono);
+  font: 500 0.85rem var(--font-mono); /* 후보 좌표 표기 */
 }
 
 .chainEnd { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
@@ -231,17 +230,17 @@
 .replayHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); font-size: 0.9rem; }
 .replayHead span { color: var(--color-text-muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-3); }
-.chips button { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
-.chips button span { font-family: var(--font-mono); color: var(--color-text-subtle); }
-.chips button[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-text); font-weight: 600; }
+.chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.chips button span { color: var(--color-text-subtle); }
+.chips button[aria-pressed='true'] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: 600; }
 .mini { font-size: 10px; text-anchor: middle; dominant-baseline: central; fill: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .replayControls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-3); }
-.replayControls button { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.replayControls button { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--color-rule); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor: pointer; }
 .replayControls button:disabled { opacity: 0.35; cursor: default; }
 .replayControls input[type='range'] { flex: 1; min-width: 140px; accent-color: var(--color-accent); }
-.replayPanel { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); min-height: 6.5em; }
+.replayPanel { margin-top: var(--space-3); padding: var(--space-3) 0 0; border-top: 1.5px solid var(--color-accent); min-height: 6.5em; }
 .replayPanel p { margin: 0 0 4px; }
 .replayStep { display: flex; gap: var(--space-3); align-items: baseline; font-weight: 600; }
-.replayStep span { font-family: var(--font-mono); color: var(--color-text-subtle); font-weight: 400; font-size: 0.85rem; }
-.replayMeta { color: var(--color-text-muted); font-size: 0.85rem; font-family: var(--font-mono); }
+.replayStep span { font-family: var(--font-display); color: var(--color-text-subtle); font-weight: 400; font-size: 0.9rem; }
+.replayMeta { color: var(--color-text-muted); font-size: 0.875rem; }
 .replayLink { opacity: 0.6; }

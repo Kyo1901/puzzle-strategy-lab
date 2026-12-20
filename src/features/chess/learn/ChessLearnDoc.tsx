@@ -27,7 +27,7 @@ export default function ChessLearnDoc({ slug }: { slug: string }) {
       homeLabel="체스 학습"
       groups={CHESS_GROUPS}
       doc={doc}
-      eyebrow={`체스 학습 · ${doc.area} · ${doc.no}/${CHESS_DOCS.length}`}
+      meta={`${doc.area}, ${doc.no}편 / 전체 ${CHESS_DOCS.length}편`}
       Content={CONTENT[doc.slug]}
       components={MDX_COMPONENTS}
       practice={practiceFor(doc)}

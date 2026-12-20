@@ -1,17 +1,17 @@
-/* 학습 지도 (plan.md 13.4) — 색은 인디고(숙련도) 한 가지 + 중립 회색 */
-.map { margin: var(--space-5) 0 var(--space-6); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+/* 학습 지도 (plan.md 13.4, 15.4) — 색은 잉크(숙련도) 한 가지 + 중립 회색 */
+.map { margin: var(--space-5) 0 var(--space-6); padding: var(--space-4) 0; border-top: 1.5px solid var(--color-rule); border-bottom: 1.5px solid var(--color-rule); }
 .scroll { overflow-x: auto; }
 .svg { display: block; max-width: 100%; height: auto; }
-.colTitle { fill: var(--color-text); font-size: 13px; font-weight: 700; }
+.colTitle { fill: var(--color-text); font-family: var(--font-display); font-size: 14px; font-weight: 700; }
 .colSub { fill: var(--color-text-subtle); font-size: 11px; }
 .arrow { stroke: var(--color-text-subtle); stroke-width: 1.5; }
 .arrowHead { fill: var(--color-text-subtle); }
 .node { cursor: pointer; outline: none; }
-.box { fill: var(--color-surface-2); stroke: var(--color-border); stroke-width: 1.5; transition: stroke var(--duration) var(--ease); }
+.box { fill: var(--color-surface); stroke: var(--color-border); stroke-width: 1.5; transition: stroke var(--duration) var(--ease); }
 .node[data-empty] .box { stroke-dasharray: 4 3; fill: transparent; }
 .node:hover .box, .node:focus-visible .box { stroke: var(--color-accent); stroke-width: 2; }
 .nodeTitle { fill: var(--color-text); font-size: 12.5px; font-weight: 600; }
-.nodeSub { fill: var(--color-text-subtle); font-size: 10.5px; font-family: var(--font-mono); }
+.nodeSub { fill: var(--color-text-subtle); font-size: 10.5px; }
 .track { fill: var(--color-border); }
 .level { fill: var(--color-accent); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-3); font-size: 0.8rem; color: var(--color-text-muted); }
@@ -19,10 +19,10 @@
 .legendBar { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--color-accent); }
 .legendEmpty { display: inline-block; width: 16px; height: 10px; border: 1.5px dashed var(--color-text-subtle); border-radius: 3px; }
 .hint { margin-left: auto; color: var(--color-text-subtle); }
-.panel { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-surface-2); min-height: 5.5em; font-size: 0.9rem; }
+.panel { margin-top: var(--space-3); padding: var(--space-3) 0 0; border-top: 1px dashed var(--color-border); min-height: 5.5em; font-size: 0.9rem; }
 .panel p { margin: 0 0 4px; color: var(--color-text-muted); }
 .panelTitle { display: flex; gap: var(--space-3); align-items: baseline; }
 .panelTitle strong { color: var(--color-text); }
-.panelTitle span { font-family: var(--font-mono); color: var(--color-accent); }
+.panelTitle span { color: var(--color-accent); font-weight: 600; }
 .panelLinks { display: flex; gap: var(--space-4); margin-top: var(--space-2) !important; }
 .muted { color: var(--color-text-subtle) !important; }

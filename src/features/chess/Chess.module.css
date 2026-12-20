@@ -1,10 +1,9 @@
-/* ───────── 체스 보드·학습 예제·문서 속 문제 ───────── */
+/* ───────── 체스 보드·학습 예제·문서 속 문제 (plan.md 15.4) ───────── */
 .board {
   width: 100%;
   max-width: 420px;
   margin: 0 auto;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--color-rule);
+  border: 2px solid var(--color-rule);
   touch-action: none;
 }
 
@@ -12,14 +11,15 @@
   margin: var(--space-5) 0;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-top: 1.5px solid var(--color-rule);
   background: var(--color-surface);
 }
 
 .figLabel {
   margin-bottom: var(--space-3);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
 }
 
 .caption {
@@ -50,12 +50,12 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: 0.85rem;
@@ -91,7 +91,7 @@
   cursor: pointer;
 }
 
-.moveList button:hover { background: var(--color-surface-2); }
+.moveList button:hover { background: var(--color-accent-soft); }
 .moveList button[aria-current='step'] { background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
 
 /* ── 범례 ── */
@@ -131,10 +131,10 @@
 .hint {
   max-width: 420px;
   margin: var(--space-3) auto 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
-  font-size: 0.875rem;
+  padding: var(--space-2) 0 0;
+  border-top: 1.5px solid var(--color-accent);
+  color: var(--color-accent);
+  font-size: 0.9rem;
 }
 
 .solution { font: 500 0.9rem var(--font-mono); color: var(--color-text); }

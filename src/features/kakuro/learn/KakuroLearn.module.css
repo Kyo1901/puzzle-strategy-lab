@@ -9,18 +9,18 @@
 .block { fill: var(--kakuro-block); }
 .blockOn { fill: var(--color-accent-strong); }
 .diag { stroke: var(--kakuro-clue); stroke-width: 1; opacity: 0.45; }
-.clue { fill: var(--kakuro-clue); font: 700 12.5px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.clue { fill: var(--kakuro-clue); font: 600 12.5px var(--font-sans); text-anchor: middle; dominant-baseline: central; }
 .white { fill: var(--kakuro-white); stroke: var(--color-border); stroke-width: 1; }
 .hi { fill: color-mix(in srgb, var(--color-accent) 18%, var(--kakuro-white)); stroke: var(--color-border); stroke-width: 1; }
 .region { fill: color-mix(in srgb, var(--color-text-subtle) 30%, var(--kakuro-white)); stroke: var(--color-border); stroke-width: 1; }
-.value { fill: var(--color-text); font: 500 20px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.value { fill: var(--color-accent); font: 400 20px var(--font-display); text-anchor: middle; dominant-baseline: central; }
 .valueOn { fill: var(--color-on-accent); font-weight: 700; }
 .placeDot { fill: var(--color-success); }
-.mini { fill: var(--color-text-muted); font: 500 10.5px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.mini { fill: var(--color-pencil); font: 500 10.5px var(--font-sans); text-anchor: middle; dominant-baseline: central; }
 .miniOut { fill: var(--color-danger); font-weight: 700; }
 .elimBox { fill: color-mix(in srgb, var(--color-danger) 18%, transparent); stroke: var(--color-danger); stroke-width: 1; }
 .axis { fill: var(--color-text-subtle); font: 500 11px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
-.frame { fill: none; stroke: var(--color-text-subtle); stroke-width: 1.5; }
+.frame { fill: none; stroke: var(--color-rule); stroke-width: 2; }
 
 .caption { margin-top: var(--space-3); font-size: 0.92rem; color: var(--color-text-muted); }
 .caption b { color: var(--color-text); }
@@ -41,7 +41,7 @@
 .out { display: grid; gap: var(--space-1); font-size: 0.92rem; }
 .out dt { color: var(--color-text-muted); font-size: 0.82rem; }
 .out dd { margin: 0 0 var(--space-2); }
-.chip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border: 1px solid var(--color-border); border-radius: 6px; font-family: var(--font-mono); font-size: 0.88rem; }
+.chip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: var(--font-display); font-size: 0.95rem; }
 .chip b { color: var(--color-accent); }
 .tableWrap { overflow-x: auto; }
 .tableWrap th { white-space: nowrap; text-align: left; vertical-align: top; padding-right: 12px; }

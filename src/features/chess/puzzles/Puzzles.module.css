@@ -1,5 +1,4 @@
-/* ───────── 체스 퍼즐 트레이너 ───────── */
-.eyebrow { margin: 0 0 var(--space-2); font: 500 0.75rem var(--font-mono); letter-spacing: 0.06em; color: var(--color-accent); }
+/* ───────── 체스 퍼즐 트레이너 (plan.md 15.4) ───────── */
 .title { margin: 0 0 var(--space-5); font-size: clamp(1.75rem, 3.5vw, 2.25rem); font-weight: 800; }
 
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
@@ -7,30 +6,34 @@
 .field { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.875rem; color: var(--color-text-muted); }
 
 .field select {
-  height: 36px;
+  height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
 
-.segment { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; }
+/* 난이도 선택: 밑줄 탭 */
+.segment { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
 
 .segment button {
-  padding: 8px 12px;
+  min-height: 40px;
+  padding: 0 10px;
   border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--color-text-muted);
-  font: 500 0.8rem var(--font-mono);
+  font: inherit;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 
-.segment button[aria-pressed='true'] { background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; }
+.segment button[aria-pressed='true'] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: 600; }
 
 .stats { margin: 0 0 var(--space-2); font-size: 0.875rem; color: var(--color-text-muted); }
-.empty { padding: var(--space-5); border: 1px dashed var(--color-border); border-radius: var(--radius); color: var(--color-text-muted); }
+.empty { padding: var(--space-5) 0; border-top: 1px dashed var(--color-border); border-bottom: 1px dashed var(--color-border); color: var(--color-text-muted); }
 
 .trainer { max-width: 560px; }
 
@@ -40,17 +43,18 @@
   align-items: center;
   gap: 6px;
   margin-top: calc(-1 * var(--space-2));
-  padding: 8px 16px;
-  border: 1px solid var(--color-border);
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
 }
 
-.nextPrimary { border-color: transparent; background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 600; }
+.nextPrimary { border-color: var(--color-accent-strong); background: var(--color-accent-strong); color: var(--color-on-accent); font-weight: 600; }
 
 .links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .links a { display: inline-flex; align-items: center; gap: 4px; }

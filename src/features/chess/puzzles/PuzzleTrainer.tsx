@@ -15,10 +15,10 @@ import styles from './Puzzles.module.css'
 
 /** 난이도 표시 이름 (레이팅 구간) */
 const DIFFICULTY_LABEL: Record<Difficulty, string> = {
-  easy: 'easy · ~1200',
-  medium: 'medium · 1200~1600',
-  hard: 'hard · 1600~2000',
-  expert: 'expert · 2000~',
+  easy: '입문 (easy) ~1200',
+  medium: '초급 (medium) 1200~1600',
+  hard: '중급 (hard) 1600~2000',
+  expert: '최강 (expert) 2000~',
 }
 
 const isTheme = (v: string | null): v is PuzzleTheme => v !== null && Object.hasOwn(PUZZLE_THEMES, v)
@@ -52,7 +52,6 @@ export default function PuzzleTrainer() {
 
   return (
     <>
-      <p className={styles.eyebrow}>체스 퍼즐</p>
       <h1 className={styles.title}>테마 퍼즐</h1>
 
       <div className={styles.controls}>
