@@ -1,7 +1,8 @@
-import { PartyPopper, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
+import { DIFFICULTY_NAME } from '../../core/difficulty'
 import type { Difficulty } from '../../core/types'
 import { EXAMPLE_PUZZLES } from '../../data/sudoku-examples'
 import { formatTime, startGame, type PuzzleSource } from './gameActions'
@@ -91,7 +92,7 @@ export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty
       <div className={styles.boardWrap}>
         {status === 'loading' || status === 'idle' ? (
           <div className={styles.loading} role="status">
-            퍼즐을 만드는 중… {difficulty === 'hard' && '(hard 는 몇 초 걸릴 수 있습니다)'}
+            퍼즐을 만드는 중… {difficulty === 'hard' && '(중급은 몇 초 걸릴 수 있습니다)'}
           </div>
         ) : (
           <SudokuBoard />
@@ -100,7 +101,7 @@ export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty
 
       <aside className={styles.side}>
         <div className={styles.meta}>
-          <span className={styles.badge}>{difficulty}</span>
+          <span className={styles.badge}>{DIFFICULTY_NAME[difficulty]}</span>
           {sourceLabel && <span className={styles.badge}>{sourceLabel}</span>}
           <span className={styles.timer} aria-label="경과 시간">
             {formatTime(elapsedMs)}
@@ -110,11 +111,10 @@ export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty
 
         {status === 'solved' ? (
           <div className={`${styles.panelBox} ${styles.solvedBox}`}>
-            <PartyPopper size={22} />
-            <h2 className={styles.panelTitle}>완료!</h2>
+            <h2 className={styles.panelTitle}>완료</h2>
             <p>
-              {formatTime(elapsedMs)} · 힌트 {hintsUsed}회
-              {puzzle && ` · 사용 기법 ${puzzle.techniques.length}종`}
+              {formatTime(elapsedMs)}, 힌트 {hintsUsed}회
+              {puzzle && `, 사용 기법 ${puzzle.techniques.length}종`}
             </p>
             <button type="button" className={styles.primary} onClick={newPuzzle}>
               새 퍼즐

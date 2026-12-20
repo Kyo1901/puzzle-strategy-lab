@@ -1,10 +1,9 @@
-/* 가쿠로 보드 (사이드 패널·버튼은 스도쿠 화면 스타일을 함께 쓴다) */
+/* 가쿠로 보드 (사이드 패널·버튼은 스도쿠 화면 스타일을 함께 쓴다, plan.md 15.4) */
 .board {
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  border: 2px solid var(--color-text-subtle);
-  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--color-rule);
   overflow: hidden;
   background: var(--color-border);
   gap: 1px;
@@ -18,7 +17,7 @@
   min-width: 0;
   overflow: hidden;
   aspect-ratio: 1;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
 }
 
 .black {
@@ -39,7 +38,7 @@
 }
 
 .clueFocus {
-  outline: 3px solid var(--color-hint);
+  outline: 3px solid var(--color-accent);
   outline-offset: -3px;
 }
 
@@ -47,7 +46,8 @@
 .down {
   position: absolute;
   color: var(--kakuro-clue);
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: calc(100cqi / var(--cols) * 0.27);
   line-height: 1;
 }
@@ -70,20 +70,22 @@
   transition: background-color 120ms var(--ease);
 }
 
+/* 잉크 틴트 농도: 같은 런 < 힌트 칸 < 선택 (스도쿠와 같은 규칙) */
 .inRun {
-  background: color-mix(in srgb, var(--color-accent) 10%, var(--kakuro-white));
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--kakuro-white));
 }
 
 .focus {
-  background: color-mix(in srgb, var(--color-hint) 24%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--kakuro-white));
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 .selected {
-  background: color-mix(in srgb, var(--color-accent) 28%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) 24%, var(--kakuro-white));
 }
 
 .conflict {
-  background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
+  background: var(--color-danger-soft);
 }
 
 .conflict .value {
@@ -100,7 +102,8 @@
 
 .value {
   font-size: calc(100cqi / var(--cols) * 0.5);
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1;
   color: var(--color-accent);
 }
 
@@ -116,15 +119,15 @@
   display: grid;
   place-items: center;
   font-style: normal;
+  font-family: var(--font-sans);
   font-size: calc(100cqi / var(--cols) * 0.2);
-  color: var(--color-text-muted);
-  border-radius: 3px;
+  color: var(--color-pencil);
 }
 
 .noteElim {
   color: var(--color-danger) !important;
   text-decoration: line-through;
-  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+  background: var(--color-danger-soft);
 }
 
 /* ── 조합 도우미 ── */
@@ -141,7 +144,7 @@
 }
 
 .runHead b {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
 }
 
 .comboList {
@@ -156,8 +159,8 @@
 .combo {
   padding: 1px 8px;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
-  font-family: var(--font-mono);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
   font-size: 0.85rem;
 }
 
