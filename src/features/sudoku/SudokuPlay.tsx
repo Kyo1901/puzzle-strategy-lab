@@ -75,6 +75,8 @@ function useTimer() {
 export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty; source?: PuzzleSource }) {
   const { status, elapsedMs, hintsUsed, puzzle } = useSudokuGame()
   const { technique, example } = source
+  // 힌트가 열려 있으면 휴대폰에서 판을 줄여 힌트 띠와 숫자판이 함께 보이게 (plan.md 18.4)
+  const hintOpen = useSudokuGame((s) => s.hintStage > 0 && s.hint !== null)
 
   useEffect(() => {
     void startGame(difficulty, false, { technique, example })
@@ -92,7 +94,7 @@ export function SudokuPlay({ difficulty, source = {} }: { difficulty: Difficulty
   useTimer()
 
   return (
-    <div className={styles.layout}>
+    <div className={`${styles.layout} ${hintOpen && status === 'playing' ? styles.hintOpen : ''}`}>
       <div className={styles.boardWrap}>
         {status === 'loading' || status === 'idle' ? (
           <div className={styles.loading} role="status">

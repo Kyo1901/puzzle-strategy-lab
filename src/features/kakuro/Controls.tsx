@@ -1,4 +1,5 @@
 import { Eraser, Lightbulb, PencilLine, Redo2, Sparkles, Undo2 } from 'lucide-react'
+import { keepFocus } from '../../lib/keepFocus'
 import { useLongPress } from '../../lib/useLongPress'
 import { LockHint } from '../sudoku/LockHint'
 import styles from '../sudoku/Sudoku.module.css'
@@ -34,6 +35,7 @@ export function Controls() {
             type="button"
             className={`${styles.tool} ${t.active ? styles.toolActive : ''}`}
             onClick={t.onClick}
+            onMouseDown={keepFocus}
             disabled={disabled || t.off}
             aria-label={t.label}
             aria-pressed={t.active}
