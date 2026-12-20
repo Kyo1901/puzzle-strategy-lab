@@ -1,0 +1,102 @@
+/* 기록 대시보드 (plan.md 12.4)
+ * 색: 값 막대 = 인디고(accent), 트랙·빈 칸 = 중립 회색. 대전 결과만 승(인디고)·무(회색 중간값)·패(주황) + 범례.
+ * 승·패 두 색은 dataviz 검증기로 라이트·다크 표면 모두 통과 (CVD·명도·대비). */
+.page {
+  --chart-track: var(--color-surface-2);
+  --chart-value: var(--color-accent);
+  --chart-win: var(--color-accent);
+  --chart-draw: var(--color-text-subtle);
+  --chart-loss: #d97706;
+  max-width: 920px;
+}
+
+.header h1 { margin: 0 0 var(--space-2); font-size: clamp(1.75rem, 3.5vw, 2.25rem); }
+.eyebrow { margin: 0 0 var(--space-2); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); }
+.lead { margin: 0; color: var(--color-text-muted); }
+.note { margin: var(--space-2) 0 0; color: var(--color-text-subtle); font-size: 0.85rem; }
+.message { margin: var(--space-2) 0 0; color: var(--color-text-muted); }
+
+.section { margin-top: var(--space-6); }
+.section h2 { margin: 0 0 var(--space-3); font-size: 1.15rem; }
+.section h3 { margin: var(--space-5) 0 var(--space-3); font-size: 0.95rem; color: var(--color-text-muted); font-weight: 600; }
+
+.empty { margin-top: var(--space-5); padding: var(--space-5); border: 1px dashed var(--color-border); border-radius: var(--radius); color: var(--color-text-muted); }
+.empty p { margin: 0; }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-3) !important; }
+.emptyInline { margin: 0; color: var(--color-text-muted); }
+
+/* ── 요약 타일 ── */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); margin: var(--space-5) 0 0; }
+.tile { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.tile dt { color: var(--color-text-muted); font-size: 0.85rem; }
+.tile dd { margin: 0; }
+.tileValue { margin-top: var(--space-1) !important; font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tileSub { color: var(--color-text-subtle); font-size: 0.8rem; }
+
+.miniTiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); margin: 0; }
+.miniTiles > div { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); }
+.miniTiles dt { font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-text-muted); }
+.miniTiles dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.miniTiles dd:first-of-type { font-size: 1.2rem; font-weight: 700; }
+
+/* ── 활동 칸 그림 ── */
+.activity { margin: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); overflow-x: auto; }
+.activityBody { display: flex; gap: var(--space-2); }
+.weekdays { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 0.7rem; line-height: 14px; color: var(--color-text-subtle); }
+.activityGrid { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; }
+.cell, .cellPad { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+/* 한 가지 색(인디고)의 농도 4단계, 0 은 회색 트랙 */
+.cell[data-level='0'] { background: var(--chart-track); }
+.cell[data-level='1'] { background: color-mix(in oklab, var(--chart-value) 30%, var(--chart-track)); }
+.cell[data-level='2'] { background: color-mix(in oklab, var(--chart-value) 55%, var(--chart-track)); }
+.cell[data-level='3'] { background: color-mix(in oklab, var(--chart-value) 80%, var(--chart-track)); }
+.cell[data-level='4'] { background: var(--chart-value); }
+.activityGrid .cell:hover { outline: 2px solid var(--color-text); outline-offset: 1px; }
+.activityCaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); color: var(--color-text-muted); font-size: 0.8rem; }
+.scale { display: inline-flex; align-items: center; gap: 3px; }
+.scale .cell { width: 12px; height: 12px; }
+
+/* ── 가로 막대 ── */
+.bars { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 140px minmax(80px, 1fr) 48px 200px 80px; align-items: center; gap: var(--space-3); padding: 2px var(--space-2); border-radius: var(--radius-sm); }
+.barHighlight { background: var(--color-accent-soft); }
+.barLabel { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barTrack { position: relative; height: 10px; border-radius: 4px; background: var(--chart-track); overflow: hidden; }
+.barFill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--chart-value); }
+.barValue { font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; text-align: right; }
+.barMeta { color: var(--color-text-subtle); font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barAction { display: inline-flex; justify-content: end; gap: var(--space-2); font-size: 0.8rem; }
+
+/* ── 승무패 누적 막대 ── */
+.wdlRow { grid-template-columns: 140px minmax(80px, 1fr) 120px !important; }
+.wdlTrack { display: flex; gap: 2px; height: 14px; border-radius: 4px; background: var(--chart-track); overflow: hidden; }
+.wdl_win { background: var(--chart-win); }
+.wdl_draw { background: var(--chart-draw); }
+.wdl_loss { background: var(--chart-loss); }
+.legend { display: flex; gap: var(--space-4); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: 0.8rem; color: var(--color-text-muted); }
+.legend li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+
+/* ── 표 ── */
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.table caption { text-align: left; color: var(--color-text-muted); font-size: 0.85rem; padding-bottom: var(--space-2); }
+.table th, .table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: right; font-variant-numeric: tabular-nums; }
+.table th:first-child, .table td:first-child { text-align: left; }
+.table thead th { color: var(--color-text-muted); font-weight: 600; font-size: 0.8rem; }
+.table tbody th { font-family: var(--font-mono); font-weight: 500; }
+
+/* ── 기록 관리 버튼 ── */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.actions button { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer; }
+.actions button:hover { border-color: var(--color-text-subtle); }
+.actions .danger { color: var(--color-danger); }
+
+@media (max-width: 640px) {
+  .bars li { grid-template-columns: 1fr 52px; }
+  .bars li .barTrack, .bars li .wdlTrack { grid-column: 1 / -1; grid-row: 2; }
+  .barMeta { grid-column: 1; }
+  .barAction { grid-column: 2; justify-content: end; }
+  .wdlRow { grid-template-columns: 1fr auto !important; }
+  .miniTiles { grid-template-columns: repeat(2, 1fr); }
+}
