@@ -1,6 +1,8 @@
-import { Check, ChevronRight, X } from 'lucide-react'
+import { BookOpen, Check, ChevronRight, X } from 'lucide-react'
+import { Link } from 'react-router'
 import { K_TECHNIQUE_BY_ID } from '../../core/kakuro/techniques'
 import styles from '../sudoku/Sudoku.module.css'
+import { docForKakuroTechnique } from './learn/docs'
 import { useKakuroGame } from './useKakuroGame'
 
 /** 힌트 3단계 패널: 기법 이름 → 관련 런 → 정확한 확정/제거 */
@@ -40,6 +42,11 @@ export function HintPanel() {
           <button type="button" className={styles.primary} onClick={applyHint}>
             <Check size={14} /> 적용하기
           </button>
+        )}
+        {tech && (
+          <Link to={`/kakuro/learn/${docForKakuroTechnique(tech.id)?.slug ?? ''}`} className={styles.learnLink}>
+            <BookOpen size={14} /> {tech.name} 배우기
+          </Link>
         )}
       </div>
     </div>
