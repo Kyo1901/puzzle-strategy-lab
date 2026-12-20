@@ -871,3 +871,124 @@ export function resolveSkin(): Skin {
 1. 기본 명암: **시스템 설정 따름** (확정)
 2. 난이도 표기: **한국어 병기** — 입문(easy)·초급(medium)·중급(hard)·최강(expert) (확정)
 3. 기보·좌표용 모노 폰트: **JetBrains Mono 유지** (확정). Pretendard 는 6a에서 제거
+
+## 16. Phase 7 상세 계획 — 설정 화면 + 스킨 "클럽 테이블"·"숫자 타일" (v12, 승인됨 12-20: 본문 글꼴도 스킨마다 변경)
+
+근거: `puzzle-site/settings/research.md`. 시안: 디자인 캔버스 B·C.
+
+### 16.1 원칙
+- 컴포넌트 CSS는 건드리지 않고 **토큰으로만** 스킨을 나눈다. 스킨 차이 중 토큰으로 안 되던 것(바탕 무늬, 모서리, 칸 틈, 게임별 색, 제목 글꼴)은 새 토큰 6개로 흡수한다.
+- 스킨은 기기 설정(localStorage)이다. 기록 백업(IndexedDB)과 섞지 않는다.
+- 스킨 글꼴은 그 스킨을 고른 사용자만 내려받는다.
+- Phase 6에서 정한 "AI 티" 금지 목록(영문 대문자 eyebrow, 같은 둥근 카드 반복, '→' 링크, 가운뎃점 나열)을 세 스킨 모두 지킨다.
+
+### 16.2 새 토큰 (세 스킨 파일 모두 정의)
+
+| 토큰 | 모눈 A | 클럽 B | 타일 C | 쓰는 곳 |
+|---|---|---|---|---|
+| `--font-display` | Hahmlet | Nanum Myeongjo | Do Hyeon | 제목, 판 숫자 |
+| `--radius-sm` / `--radius` | 3 / 4px | 2 / 2px | 8 / 10px | 버튼, 패널 |
+| `--page-texture` | 24px 모눈 | 펠트 결(SVG 노이즈, 3% 이하) | `none` | body 배경 |
+| `--cell-gap` / `--cell-radius` | 0 / 0 | 0 / 0 | 3px / 6px | 스도쿠·가쿠로 판 칸 |
+| `--game-sudoku/chess/kakuro` | 모두 잉크 | 모두 황동 | 파랑 / 초록 / 호박 | 홈 목차, 허브 제목 줄, 미니 미리보기 |
+
+`global.css`의 `--font-display`, `--radius*`, 모눈 배경은 notebook.css로 옮긴다(값은 그대로라 A 화면은 바뀌지 않음).
+
+### 16.3 스킨 팔레트 (초안, 7b·7c에서 대비 계산 후 확정)
+
+| 역할 | B 라이트 (카드 테이블) | B 다크 (펠트) | C 라이트 | C 다크 |
+|---|---|---|---|---|
+| bg | #ede6d3 크림 | #10261f 펠트 | #e6e8ec | #1a1d24 |
+| surface | #f7f2e4 | #183329 | #ffffff | #20232b |
+| text | #1a1410 | #ede6d3 | #20232b | #e6e8ec |
+| accent | #24453a 펠트 초록 | #e2bc66 황동 | #2f5bd3 | #7d9cf0 |
+| danger | #9b2c1c | #f08a6c | #c0392b | #ff8a73 |
+| rule(굵은 선) | #5a3a22 호두나무 | #d4a94a 황동 | #20232b | #d7dae0 |
+| 체스판 밝은/어두운 칸 | #ede6d3 / #3e5d51 | #c4ccbf / #24453a | #e6e8ec / #8a93a8 | #b9bdc6 / #454a57 |
+
+본문 4.5:1, 굵은 글자·아이콘 3:1 미만인 쌍은 값을 조정한다. 차트 4색은 각 스킨 surface에서 `validate_palette.js`를 라이트·다크 모두 통과할 때까지 조정한다.
+
+### 16.4 글꼴
+
+| 스킨 | 제목 | 본문 | 로딩 |
+|---|---|---|---|
+| A 모눈 | Hahmlet | IBM Plex Sans KR | 지금처럼 정적 |
+| B 클럽 | Nanum Myeongjo 400/700 | Gothic A1 400/500/700 | 스킨 선택 시 `import()` |
+| C 타일 | Do Hyeon 400 | Noto Sans KR (variable) | 스킨 선택 시 `import()` |
+
+```ts
+// src/lib/appearance.ts (요지)
+/** 스킨별 추가 글꼴. 모눈은 main.tsx 에서 정적으로 불러온다. */
+const SKIN_FONTS: Partial<Record<Skin, () => Promise<unknown>>> = {
+  club: () => Promise.all([
+    import('@fontsource/nanum-myeongjo/400.css'),
+    import('@fontsource/nanum-myeongjo/700.css'),
+    import('@fontsource/gothic-a1/400.css'),
+    import('@fontsource/gothic-a1/500.css'),
+    import('@fontsource/gothic-a1/700.css'),
+  ]),
+  tiles: () => Promise.all([
+    import('@fontsource/do-hyeon/400.css'),
+    import('@fontsource-variable/noto-sans-kr'),
+  ]),
+}
+
+/** 스킨 글꼴을 한 번만 불러온다. 실패해도 대체 글꼴로 보이므로 오류는 삼킨다. */
+export function loadSkinFonts(skin: Skin): void {
+  SKIN_FONTS[skin]?.().catch(() => {})
+}
+```
+
+`main.tsx`가 시작할 때 `loadSkinFonts(resolveSkin())`를 부르고, `setSkin`도 같은 함수를 부른다. THIRD_PARTY_NOTICES.md에 두 글꼴 저작권 줄을 추가한다.
+
+### 16.5 설정 화면 `/settings`
+
+헤더 오른쪽 명암 토글 옆에 톱니 아이콘 링크(`aria-label="설정"`)를 둔다. 페이지 구성은 괘선으로 나눈 세 구역이다.
+
+1. **디자인**: 라디오 그룹 3개. 각 항목은 그 스킨 토큰으로 칠한 작은 3×3 판 + 이름 + 한 줄 설명(예: "모눈 종이에 잉크로 쓰는 연습장"). 미리보기는 `data-skin`을 감싼 요소에 걸어 실제 토큰을 쓴다(스킨 CSS 선택자를 `:root[data-skin]`과 `[data-skin]` 둘 다 허용). 고르는 즉시 적용.
+2. **명암**: 라디오 3개 — 시스템 설정 따르기 / 라이트 / 다크. "시스템"을 고르면 `psl-theme` 키를 지우고 시스템 값을 적용한다. 헤더 토글과 상태를 공유한다(작은 store 또는 `storage` 이벤트).
+3. **기록 데이터**: 기존 /stats 하단의 JSON 내보내기·가져오기를 이 화면으로 옮기고, /stats에는 "백업은 설정에서" 링크만 남긴다. "모든 기록 지우기"를 추가하되 브라우저 확인 대화상자 + 지우기 전 자동 내보내기 제안.
+
+```ts
+// src/lib/appearance.ts 추가 (요지)
+/** 명암 선택. 'system' 은 저장값을 지워 시스템 설정을 따른다. */
+export type ThemeChoice = Theme | 'system'
+
+/**
+ * 명암 선택을 저장·적용한다.
+ * @param choice 사용자가 고른 값
+ */
+export function setThemeChoice(choice: ThemeChoice): void {
+  if (choice === 'system') localStorage.removeItem(THEME_STORAGE_KEY)
+  else localStorage.setItem(THEME_STORAGE_KEY, choice)
+  applyTheme(resolveTheme()) // 시스템이면 matchMedia 값 적용
+}
+```
+
+라우트는 `:gameId` 와일드카드보다 앞에 `{ path: 'settings', element: <SettingsPage /> }`.
+
+### 16.6 PR 나누기
+
+| PR | 브랜치 | 내용 | 확인 |
+|---|---|---|---|
+| 7a | `phase7a-settings` | 새 토큰 6개(A 값으로), global.css → notebook.css 이동, `/settings` 화면(디자인 항목은 모눈만 활성, B·C는 "준비 중" 없이 아예 숨김), 명암 3택, 백업 이동, 기록 지우기 | 테스트, A 화면 캡처가 Phase 6과 동일 |
+| 7b | `phase7b-club` | `club.css` 라이트·다크, Nanum Myeongjo 지연 로딩, 허용 목록 추가 | 대비 계산표, 차트 검증, 주요 화면 7개 × 2명암 캡처 |
+| 7c | `phase7c-tiles` | `tiles.css`, Do Hyeon, 칸 틈·게임별 색 | 같은 확인 |
+
+7b·7c는 7a 위에 쌓는다. 캡처 스크립트는 스킨 × 명암 반복으로 확장해 `screens/settings/`에 저장한다.
+
+### 16.7 테스트
+- `appearance.test.tsx`: `setThemeChoice('system')`이 키를 지우고 시스템 값을 적용, 새 스킨이 저장·복원, 빌드에 없는 스킨 값은 기본으로.
+- `index.html` 인라인 허용 목록과 `AVAILABLE_SKINS` 일치 검사(파일을 읽어 비교).
+- `settings.test.tsx`: 라디오 선택 → `<html data-skin>` 변경, 기록 지우기 확인 취소 시 데이터 유지.
+- 기존 백업 테스트는 위치만 /settings로 옮김.
+
+### 16.8 트레이드오프
+- **본문 글꼴도 스킨마다 (사용자 결정 12-20)**: 시안대로 Gothic A1·Noto Sans KR 사용. 해당 스킨을 고른 사용자만 `import()`로 받으므로 모눈 사용자의 용량은 늘지 않음. 7b·7c 보고에 스킨별 woff2 전송량 첨부.
+- **토큰 6개 추가 vs 스킨별 컴포넌트 CSS 덮어쓰기**: 토큰 쪽이 스킨 4번째가 생겨도 파일 하나만 늘면 되지만, 타일처럼 모양이 크게 다른 스킨은 표현 폭이 좁다. 부족하면 7c에서 `[data-skin='tiles']` 덮어쓰기를 최소한으로 허용한다.
+- **설정을 백업에 넣지 않음**: 다른 기기에 기록을 옮겨도 디자인은 그 기기 기본값. 단순하고 기기마다 다르게 쓸 수 있음.
+
+### 16.9 확정 사항
+1. 본문 글꼴: **스킨마다 바꿈 (확정)**
+2. 백업 위치: **설정으로 옮기고 기록 페이지엔 링크 (확정)**
+3. "모든 기록 지우기": **추가 (확정)**

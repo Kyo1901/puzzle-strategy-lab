@@ -12,6 +12,7 @@ import { LearnPage } from './pages/LearnPage'
 import { LicensesPage } from './pages/LicensesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlayPage } from './pages/PlayPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { StatsPage } from './pages/StatsPage'
 import { SudokuReplayPage } from './pages/SudokuReplayPage'
 
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: 'stats', element: <StatsPage /> },
       { path: 'licenses', element: <LicensesPage /> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: 'chess/puzzles', element: <ChessPuzzlesPage /> },
       { path: 'sudoku/replay', element: <SudokuReplayPage /> },
       { path: 'kakuro/replay', element: <KakuroReplayPage /> },

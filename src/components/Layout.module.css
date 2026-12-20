@@ -76,6 +76,19 @@
 
 .iconButton:hover {
   background: var(--color-surface-2);
+  text-decoration: none;
+}
+
+/* 설정 화면에 있을 때 톱니 버튼 표시 */
+.iconButton[aria-current='page'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* 명암 토글 + 설정 링크 */
+.tools {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .main {

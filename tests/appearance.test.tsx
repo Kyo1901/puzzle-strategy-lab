@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ThemeToggle } from '../src/components/ThemeToggle'
 import {
+  AVAILABLE_SKINS,
+  getThemeChoice,
   resolveSkin,
+  setThemeChoice,
+  SKIN_INFO,
   resolveTheme,
   setSkin,
   SKIN_STORAGE_KEY,
@@ -51,5 +57,27 @@ describe('appearance', () => {
 
     setSkin('tiles' as Skin)
     expect(document.documentElement.dataset.skin).toBe('notebook')
+  })
+
+  it('setThemeChoice: 고른 값을 저장하고, system 은 저장값을 지운다', () => {
+    setThemeChoice('dark')
+    expect(getThemeChoice()).toBe('dark')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+
+    setThemeChoice('system')
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
+    expect(getThemeChoice()).toBe('system')
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('index.html 인라인 스크립트의 스킨 허용 목록이 AVAILABLE_SKINS 와 같다', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8') // vitest 는 저장소 루트에서 실행
+    const match = html.match(/var skins = (\[[^\]]*\])/)
+    expect(match).not.toBeNull()
+    expect(JSON.parse(match![1].replace(/'/g, '"'))).toEqual([...AVAILABLE_SKINS])
+  })
+
+  it('모든 빌드 스킨에 설정 화면용 이름이 있다', () => {
+    for (const id of AVAILABLE_SKINS) expect(SKIN_INFO.some((s) => s.id === id)).toBe(true)
   })
 })
