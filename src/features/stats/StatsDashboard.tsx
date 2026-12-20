@@ -258,6 +258,9 @@ function Dashboard({ data, now }: { data: DashboardData; now: number }) {
               <p className={styles.emptyInline}>기법 정보가 있는 기록이 아직 없습니다.</p>
             )}
             {view.untagged > 0 && <p className={styles.note}>기법 정보가 없는 예전 기록 {view.untagged}건은 숙련도에서 빠집니다.</p>}
+            <p className={styles.note}>
+              <Link to="/sudoku/learn">기법 사다리 지도에서 보기 →</Link>
+            </p>
           </>
         )}
       </section>
@@ -293,6 +296,9 @@ function Dashboard({ data, now }: { data: DashboardData; now: number }) {
                 action: <Link to={`/chess/puzzles?theme=${t.theme}`}>{weak.has(t.theme) ? '다시 연습' : '연습'}</Link>,
               }))}
             />
+            <p className={styles.note}>
+              <Link to="/chess/learn">체스 학습 지도에서 보기 →</Link>
+            </p>
             {weak.size > 0 && <p className={styles.note}>강조된 테마는 정답률이 낮은 순서로 고른 복습 추천입니다 ({WEAK_MIN_ATTEMPTS}문제 이상 시도한 테마).</p>}
           </>
         )}
