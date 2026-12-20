@@ -1,17 +1,15 @@
 /**
  * 기록 대시보드 (plan.md 12.4): /stats
  * 요약 타일 → 활동 칸 그림 → 스도쿠 → 체스 퍼즐 → PC 대전 → 기록 관리 순으로 한 페이지에 배치한다.
- * 모든 기록은 이 브라우저의 IndexedDB 에만 있으므로, 백업(내보내기·가져오기)을 함께 제공한다.
+ * 모든 기록은 이 브라우저의 IndexedDB 에만 있다. 백업·초기화는 설정 화면(/settings)으로 옮겼다 (plan.md 16.5).
  */
-import { Download, RotateCcw, Upload } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ENGINE_LEVELS } from '../../core/chess/levels'
 import { DIFFICULTY_NAME, difficultyLabel } from '../../core/difficulty'
 import { K_TECHNIQUE_BY_ID } from '../../core/kakuro/techniques'
 import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
 import { DIFFICULTIES, type Difficulty } from '../../core/types'
-import { clearAll, importAll } from '../../lib/storage'
 import { docForTechnique } from '../sudoku/learn/docs'
 import { DifficultyTable } from './parts/DifficultyTable'
 import {
@@ -34,7 +32,7 @@ import {
   type ThemeRow,
 } from './aggregate'
 import { formatDuration, formatPercent } from './format'
-import { downloadBackup, hasAnyData, loadDashboardData, parseBackup, type DashboardData } from './loadAll'
+import { hasAnyData, loadDashboardData, type DashboardData } from './loadAll'
 import { ActivityGrid } from './parts/ActivityGrid'
 import { BarList } from './parts/BarList'
 import { SummaryTiles } from './parts/SummaryTiles'
@@ -78,10 +76,6 @@ export default function StatsDashboard({ now }: { now?: number }) {
   // 기준 시각은 화면을 연 순간으로 고정한다 (렌더마다 바뀌지 않도록)
   const [today] = useState(() => now ?? Date.now())
   const [data, setData] = useState<DashboardData | null>(null)
-  // 가져오기·초기화 뒤 다시 읽기 위한 버전
-  const [version, setVersion] = useState(0)
-  const [message, setMessage] = useState<string | null>(null)
-  const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let alive = true
@@ -89,61 +83,16 @@ export default function StatsDashboard({ now }: { now?: number }) {
     return () => {
       alive = false
     }
-  }, [version])
-
-  /** 백업 파일 선택 → 검증 → 확인 후 교체 */
-  async function handleImport(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = '' // 같은 파일을 다시 골라도 change 가 일어나게
-    if (!file) return
-    const backup = parseBackup(await file.text())
-    if (typeof backup === 'string') {
-      setMessage(`가져오지 못했습니다: ${backup}`)
-      return
-    }
-    if (!window.confirm('지금 기록을 모두 지우고 파일의 기록으로 바꿉니다. 계속할까요?')) return
-    await importAll(backup)
-    setMessage(`기록 ${backup.entries.length}건을 가져왔습니다.`)
-    setVersion((v) => v + 1)
-  }
-
-  async function handleReset() {
-    if (!window.confirm('모든 기록과 진행 중인 판을 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return
-    await clearAll()
-    setMessage('기록을 모두 지웠습니다.')
-    setVersion((v) => v + 1)
-  }
+  }, [])
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <h1>풀이 기록</h1>
-        <p className={styles.lead}>이 브라우저에 저장된 스도쿠·가쿠로·체스 기록입니다. 다른 기기로 옮기려면 아래에서 내보내기를 쓰세요.</p>
+        <p className={styles.lead}>이 브라우저에 저장된 스도쿠·가쿠로·체스 기록입니다. 다른 기기로 옮기거나 지우려면 <Link to="/settings">설정</Link>의 기록 데이터에서 하세요.</p>
       </header>
 
       {data === null ? <p role="status">기록을 불러오는 중…</p> : <Dashboard data={data} now={today} />}
-
-      <section className={styles.section} aria-labelledby="stats-manage">
-        <h2 id="stats-manage">기록 관리</h2>
-        <div className={styles.actions}>
-          <button type="button" onClick={() => void downloadBackup()}>
-            <Download size={16} aria-hidden="true" /> 내보내기 (JSON)
-          </button>
-          <button type="button" onClick={() => fileInput.current?.click()}>
-            <Upload size={16} aria-hidden="true" /> 가져오기
-          </button>
-          <input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label="기록 파일 선택" onChange={(e) => void handleImport(e)} />
-          <button type="button" className={styles.danger} onClick={() => void handleReset()}>
-            <RotateCcw size={16} aria-hidden="true" /> 전체 초기화
-          </button>
-        </div>
-        <p className={styles.note}>가져오기는 지금 기록을 파일 내용으로 바꿉니다 (합치지 않음).</p>
-        {message && (
-          <p role="status" className={styles.message}>
-            {message}
-          </p>
-        )}
-      </section>
     </div>
   )
 }

@@ -1,0 +1,71 @@
+/* 설정 화면 (plan.md 16.5): 괘선으로 나눈 세 구역, 라디오는 줄 단위 선택지 */
+.page { max-width: 760px; }
+.page h1 { margin: 0 0 var(--space-2); font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; }
+.lead { margin: 0; color: var(--color-text-muted); }
+.note { margin: var(--space-2) 0 0; color: var(--color-text-subtle); font-size: 0.85rem; }
+.message { margin: var(--space-2) 0 0; color: var(--color-text-muted); }
+
+.section { margin-top: var(--space-7); padding-top: var(--space-3); border-top: 1.5px solid var(--color-rule); }
+.section h2 { margin: 0 0 var(--space-4); font-size: 1.6rem; font-weight: 700; }
+
+/* 선택지 공통: 줄 하나가 한 선택지, 고른 줄은 왼쪽 잉크 선 */
+.skinList,
+.themeList { display: grid; border-top: 1px solid var(--color-border); }
+.skinOption,
+.themeOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+.skinOption:hover,
+.themeOption:hover { background: var(--color-accent-soft); }
+.skinOption:has(.radio:checked),
+.themeOption:has(.radio:checked) { box-shadow: inset 3px 0 0 var(--color-accent); }
+.radio { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--color-accent); }
+.optionText { display: grid; gap: 2px; }
+.optionName { font-weight: 600; }
+.optionDetail { color: var(--color-text-muted); font-size: 0.9rem; }
+
+/* 스킨 미리보기: 이 요소의 data-skin 토큰으로 칠한다 */
+.preview {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 64px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+  background-image: var(--page-texture);
+  background-size: var(--page-texture-size);
+}
+.previewBoard {
+  display: grid;
+  grid-template-columns: repeat(3, 16px);
+  gap: var(--cell-gap);
+  border: 1.5px solid var(--color-rule);
+  background: var(--color-surface);
+}
+.previewCell {
+  display: grid;
+  place-items: center;
+  height: 16px;
+  border-radius: var(--cell-radius);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 0.5px var(--color-border);
+}
+.previewInk { color: var(--color-accent); }
+
+/* 기록 데이터 버튼 */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.actions button { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1.5px solid var(--color-rule); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
+.actions button:hover { background: var(--color-accent-soft); }
+.actions .danger { border-color: var(--color-danger); color: var(--color-danger); }

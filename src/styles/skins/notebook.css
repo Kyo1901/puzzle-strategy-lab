@@ -4,10 +4,34 @@
  * 변수 이름은 기존 토큰을 유지한다: --color-accent = 잉크, --color-danger = 빨간 연필.
  * 대비 수치는 WCAG 2.1 대비비(본문 4.5:1 이상)를 바탕색 기준으로 계산한 값.
  */
-/* 스킨 속성이 없을 때(테스트·스크립트 실패)도 기본 스킨으로 보이게 :root 를 함께 건다 */
-:root,
-:root[data-skin='notebook'],
-:root[data-skin='notebook'][data-theme='light'] {
+/*
+ * 선택자 규칙 (plan.md 16.5)
+ * - [data-skin] 은 <html> 뿐 아니라 설정 화면의 스킨 미리보기 요소에도 붙는다. 미리보기는 data-theme 도 함께 단다.
+ * - 스킨 속성이 없을 때(테스트·스크립트 실패)의 기본값은 :where() 로 감싸 명시도 0 → 다른 스킨이 항상 이긴다.
+ */
+:where(:root),
+[data-skin='notebook'] {
+  /* 글꼴·모양 (plan.md 16.2) */
+  --font-sans: 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'Hahmlet Variable', 'Noto Serif KR', 'AppleMyungjo', serif;
+  --radius-sm: 3px;
+  --radius: 4px;
+  --page-texture:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  --page-texture-size: 24px 24px;
+  --cell-gap: 0px; /* 판 칸 사이 틈 (타일 스킨만 사용) */
+  --cell-radius: 0px;
+
+  /* 게임별 색: 모눈은 모두 잉크 */
+  --game-sudoku: var(--color-accent);
+  --game-chess: var(--color-accent);
+  --game-kakuro: var(--color-accent);
+}
+
+:where(:root),
+[data-skin='notebook'],
+[data-skin='notebook'][data-theme='light'] {
   /* 종이·괘선 */
   --color-bg: #f3f5f2;
   --color-surface: #ffffff;
@@ -60,8 +84,8 @@
 }
 
 /* 밤 연습장: 남색 종이 */
-:root[data-theme='dark'],
-:root[data-skin='notebook'][data-theme='dark'] {
+:where(:root[data-theme='dark']),
+[data-skin='notebook'][data-theme='dark'] {
   --color-bg: #141a24;
   --color-surface: #1b2230;
   --color-surface-2: #232b3b;

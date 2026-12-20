@@ -1,9 +1,11 @@
 /**
  * 화면 모양(스킨 × 명암) 결정·저장 유틸 (plan.md 15.3)
  *
- * - 스킨(data-skin): 디자인 전체. 지금은 'notebook'(모눈 연습장)만 포함하며,
- *   'club'·'tiles' 는 설정 화면(Phase 7)과 함께 추가한다.
- * - 명암(data-theme): 라이트/다크. 우선순위는 사용자가 토글로 고른 값(localStorage) > 시스템 설정.
+ * - 스킨(data-skin): 디자인 전체. 'notebook'(모눈 연습장)이 기본이며,
+ *   'club'·'tiles' 는 Phase 7b·7c 에서 AVAILABLE_SKINS 에 추가한다 (plan.md 16).
+ * - 명암(data-theme): 라이트/다크. 우선순위는 사용자가 고른 값(localStorage) > 시스템 설정.
+ *   설정 화면에서 '시스템'을 고르면 저장값을 지워 다시 시스템 설정을 따른다.
+ * - 바뀔 때마다 window 에 APPEARANCE_EVENT 를 보내 헤더 토글·설정 화면이 같은 상태를 보게 한다.
  *
  * index.html 의 인라인 스크립트가 같은 규칙으로 첫 렌더 전에 적용해 깜빡임을 막는다.
  * 키 이름·기본값을 바꾸면 index.html 도 함께 고쳐야 한다.
@@ -26,6 +28,31 @@ export const AVAILABLE_SKINS: readonly Skin[] = ['notebook']
 
 /** 기본 스킨 */
 export const DEFAULT_SKIN: Skin = 'notebook'
+
+/** 명암 선택. 'system' 은 저장값 없이 시스템 설정을 따른다는 뜻 */
+export type ThemeChoice = Theme | 'system'
+
+/** 스킨·명암이 바뀌었을 때 window 에 보내는 이벤트 이름 */
+export const APPEARANCE_EVENT = 'psl-appearance'
+
+/** 스킨 표시 정보 (설정 화면용) */
+export interface SkinInfo {
+  id: Skin
+  name: string
+  description: string
+}
+
+/** 스킨 이름·설명. 순서가 설정 화면의 표시 순서 */
+export const SKIN_INFO: readonly SkinInfo[] = [
+  { id: 'notebook', name: '모눈 연습장', description: '모눈 종이에 잉크로 써 가며 푸는 연습장' },
+  { id: 'club', name: '클럽 테이블', description: '초록 펠트와 황동 장식의 게임 테이블' },
+  { id: 'tiles', name: '숫자 타일', description: '게임마다 색이 다른 큼직한 타일' },
+]
+
+/** 바뀐 사실을 구독자에게 알린다 */
+function notify(): void {
+  window.dispatchEvent(new Event(APPEARANCE_EVENT))
+}
 
 /** 저장된 명암 선택을 읽는다. 없거나 잘못된 값이면 null */
 export function getStoredTheme(): Theme | null {
@@ -56,8 +83,39 @@ export function applyTheme(theme: Theme): void {
  * @param theme 사용자가 고른 명암
  */
 export function setTheme(theme: Theme): void {
-  localStorage.setItem(THEME_STORAGE_KEY, theme)
-  applyTheme(theme)
+  setThemeChoice(theme)
+}
+
+/** 지금 명암 선택 (저장값이 없으면 'system') */
+export function getThemeChoice(): ThemeChoice {
+  return getStoredTheme() ?? 'system'
+}
+
+/**
+ * 명암 선택을 저장·적용한다.
+ * @param choice 사용자가 고른 값. 'system' 이면 저장값을 지우고 시스템 설정을 적용
+ */
+export function setThemeChoice(choice: ThemeChoice): void {
+  if (choice === 'system') localStorage.removeItem(THEME_STORAGE_KEY)
+  else localStorage.setItem(THEME_STORAGE_KEY, choice)
+  applyTheme(resolveTheme())
+  notify()
+}
+
+/**
+ * 저장된 선택이 없을 때 시스템 명암 변경을 따라가도록 구독한다. 앱 시작 때 한 번 부른다.
+ * @returns 구독 해제 함수
+ */
+export function watchSystemTheme(): () => void {
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)')
+  if (!media) return () => {}
+  const onChange = () => {
+    if (getStoredTheme()) return // 사용자가 직접 고른 값이 있으면 무시
+    applyTheme(getSystemTheme())
+    notify()
+  }
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
 }
 
 /**
@@ -68,6 +126,26 @@ export function isAvailableSkin(value: unknown): value is Skin {
   return AVAILABLE_SKINS.includes(value as Skin)
 }
 
+/**
+ * 스킨별 추가 글꼴 로더. 모눈 스킨 글꼴은 main.tsx 에서 정적으로 불러오고,
+ * 다른 스킨 글꼴은 그 스킨을 고른 사용자만 내려받도록 import() 로 나눈다 (plan.md 16.4).
+ */
+const SKIN_FONTS: Partial<Record<Skin, () => Promise<unknown>>> = {}
+
+/** 이미 불러오기 시작한 스킨 (중복 요청 방지) */
+const loadedFonts = new Set<Skin>()
+
+/**
+ * 스킨 글꼴을 한 번만 불러온다. 실패해도 대체 글꼴로 보이므로 오류는 무시한다.
+ * @param skin 글꼴을 불러올 스킨
+ */
+export function loadSkinFonts(skin: Skin): void {
+  const load = SKIN_FONTS[skin]
+  if (!load || loadedFonts.has(skin)) return
+  loadedFonts.add(skin)
+  load().catch(() => loadedFonts.delete(skin))
+}
+
 /** 현재 적용할 스킨. 저장값이 없거나 빌드에 없는 스킨이면 기본 스킨 */
 export function resolveSkin(): Skin {
   const value = localStorage.getItem(SKIN_STORAGE_KEY)
@@ -75,11 +153,13 @@ export function resolveSkin(): Skin {
 }
 
 /**
- * 스킨을 저장하고 적용한다. 설정 화면(Phase 7)에서 사용.
+ * 스킨을 저장하고 적용한다. 설정 화면에서 사용.
  * @param skin 사용자가 고른 스킨
  */
 export function setSkin(skin: Skin): void {
   if (!isAvailableSkin(skin)) return
   localStorage.setItem(SKIN_STORAGE_KEY, skin)
+  loadSkinFonts(skin)
   document.documentElement.dataset.skin = skin
+  notify()
 }

@@ -1,10 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { appendGameResult } from '../../src/features/chess/play/gameResults'
 import { recordOutcome } from '../../src/features/chess/puzzles/puzzleStats'
 import StatsDashboard from '../../src/features/stats/StatsDashboard'
-import { addRecord, clearAll, listRecords } from '../../src/lib/storage'
+import { addRecord, clearAll } from '../../src/lib/storage'
 import { routes } from '../../src/routes'
 
 /** 2026-12-19(토) 정오, 로컬 시각 */
@@ -112,25 +112,6 @@ describe('기록 대시보드', () => {
     const toggles = screen.getAllByRole('button', { name: '표' })
     fireEvent.click(toggles[1])
     expect(screen.getByRole('columnheader', { name: '주 (월요일)' })).toBeInTheDocument()
-  })
-
-  it('전체 초기화는 확인 후 기록을 지운다', async () => {
-    await addRecord({ game: 'sudoku', difficulty: 'easy', durationMs: 1, hintsUsed: 0, finishedAt: NOW })
-    const confirm = vi.spyOn(window, 'confirm')
-    renderDashboard()
-    await screen.findByText('스도쿠 완료')
-
-    confirm.mockReturnValueOnce(false)
-    fireEvent.click(screen.getByRole('button', { name: /전체 초기화/ }))
-    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1))
-    expect(await listRecords()).toHaveLength(1)
-
-    confirm.mockReturnValueOnce(true)
-    fireEvent.click(screen.getByRole('button', { name: /전체 초기화/ }))
-    expect(await screen.findByText('기록을 모두 지웠습니다.')).toBeInTheDocument()
-    expect(await screen.findByText(/아직 기록이 없습니다/)).toBeInTheDocument()
-    expect(await listRecords()).toHaveLength(0)
-    confirm.mockRestore()
   })
 
   it('/stats 경로에서 대시보드를 연다', async () => {

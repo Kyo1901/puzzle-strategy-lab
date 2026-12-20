@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { GAMES } from '../core/games'
 import { REPO_URL } from '../core/site'
@@ -27,7 +28,12 @@ export function Layout() {
               기록
             </NavLink>
           </nav>
-          <ThemeToggle />
+          <div className={styles.tools}>
+            <ThemeToggle />
+            <NavLink to="/settings" className={styles.iconButton} aria-label="설정" title="설정">
+              <Settings size={18} aria-hidden="true" />
+            </NavLink>
+          </div>
         </div>
       </header>
 

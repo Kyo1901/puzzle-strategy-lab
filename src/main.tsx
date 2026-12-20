@@ -8,8 +8,13 @@ import '@fontsource/ibm-plex-sans-kr/400.css'
 import '@fontsource/ibm-plex-sans-kr/500.css'
 import '@fontsource/ibm-plex-sans-kr/600.css'
 import '@fontsource-variable/jetbrains-mono'
+import { loadSkinFonts, resolveSkin, watchSystemTheme } from './lib/appearance'
 import { router } from './routes'
 import './styles/global.css'
+
+// 저장된 스킨의 추가 글꼴을 불러오고, 시스템 명암 변경을 따라간다 (plan.md 16.4~16.5)
+loadSkinFonts(resolveSkin())
+watchSystemTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
