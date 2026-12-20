@@ -7,10 +7,12 @@ import { Download, RotateCcw, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import { ENGINE_LEVELS } from '../../core/chess/levels'
+import { K_TECHNIQUE_BY_ID } from '../../core/kakuro/techniques'
 import { TECHNIQUE_BY_ID } from '../../core/sudoku/techniques'
 import { DIFFICULTIES, type Difficulty } from '../../core/types'
 import { clearAll, importAll } from '../../lib/storage'
 import { docForTechnique } from '../sudoku/learn/docs'
+import { DifficultyTable } from './parts/DifficultyTable'
 import {
   activityStreak,
   dailyActivity,
@@ -23,13 +25,14 @@ import {
   withinPeriod,
   type Period,
   puzzleByDifficulty,
-  sudokuByDifficulty,
+  solveByDifficulty,
+  kakuroMastery,
   techniqueMastery,
   themeAccuracy,
   untaggedCount,
   type ThemeRow,
 } from './aggregate'
-import { formatDecimal, formatDuration, formatPercent } from './format'
+import { formatDuration, formatPercent } from './format'
 import { downloadBackup, hasAnyData, loadDashboardData, parseBackup, type DashboardData } from './loadAll'
 import { ActivityGrid } from './parts/ActivityGrid'
 import { BarList } from './parts/BarList'
@@ -115,7 +118,7 @@ export default function StatsDashboard({ now }: { now?: number }) {
       <header className={styles.header}>
         <p className={styles.eyebrow}>Stats</p>
         <h1>풀이 기록</h1>
-        <p className={styles.lead}>이 브라우저에 저장된 스도쿠·체스 기록입니다. 다른 기기로 옮기려면 아래에서 내보내기를 쓰세요.</p>
+        <p className={styles.lead}>이 브라우저에 저장된 스도쿠·가쿠로·체스 기록입니다. 다른 기기로 옮기려면 아래에서 내보내기를 쓰세요.</p>
       </header>
 
       {data === null ? <p role="status">기록을 불러오는 중…</p> : <Dashboard data={data} now={today} />}
@@ -180,7 +183,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
 
   // 가장 오래된 기록 시각 ('전체' 기간의 주 수 계산용)
   const oldest = useMemo(() => {
-    const times = [...all.sudoku.map((r) => r.finishedAt), ...all.puzzleLog.map((a) => a.at), ...all.games.map((g) => g.finishedAt)]
+    const times = [...all.sudoku.map((r) => r.finishedAt), ...all.kakuro.map((r) => r.finishedAt), ...all.puzzleLog.map((a) => a.at), ...all.games.map((g) => g.finishedAt)]
     return times.length ? Math.min(...times) : undefined
   }, [all])
   const { since, weeks } = periodRange(period, now, oldest)
@@ -190,6 +193,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
     const puzzleLog = withinPeriod(all.puzzleLog, (a) => a.at, since)
     return {
       sudoku: withinPeriod(all.sudoku, (r) => r.finishedAt, since),
+      kakuro: withinPeriod(all.kakuro, (r) => r.finishedAt, since),
       // 누계에는 시각이 없으므로, 기간을 좁히면 로그로 다시 만든다
       puzzleStats: since === undefined ? all.puzzleStats : statsFromLog(puzzleLog),
       puzzleLog,
@@ -201,10 +205,12 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
   const dayCount = 7 * (weeks - 1) + ((new Date(now).getDay() + 6) % 7) + 1
   const view = useMemo(
     () => ({
-      days: dailyActivity({ sudoku: data.sudoku, puzzles: data.puzzleLog, games: data.games }, dayCount, now),
+      days: dailyActivity({ sudoku: data.sudoku, kakuro: data.kakuro, puzzles: data.puzzleLog, games: data.games }, dayCount, now),
       // 연속 활동은 기간과 무관하게 최근 1년으로 센다
-      streak: activityStreak(dailyActivity({ sudoku: all.sudoku, puzzles: all.puzzleLog, games: all.games }, 366, now)),
-      byDifficulty: sudokuByDifficulty(data.sudoku),
+      streak: activityStreak(dailyActivity({ sudoku: all.sudoku, kakuro: all.kakuro, puzzles: all.puzzleLog, games: all.games }, 366, now)),
+      byDifficulty: solveByDifficulty(data.sudoku),
+      kakuroByDifficulty: solveByDifficulty(data.kakuro),
+      kakuroMastery: kakuroMastery(data.kakuro).filter((t) => t.solved > 0),
       mastery: techniqueMastery(data.sudoku).filter((t) => t.solved > 0),
       untagged: untaggedCount(data.sudoku),
       themes: themeAccuracy(data.puzzleStats, data.puzzleLog).filter((t) => t.attempts > 0),
@@ -222,6 +228,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
         <p>아직 기록이 없습니다. 문제를 풀거나 대국을 마치면 여기에 쌓입니다.</p>
         <p className={styles.links}>
           <Link to="/sudoku/play/easy">스도쿠 풀기</Link>
+          <Link to="/kakuro/play/easy">가쿠로 풀기</Link>
           <Link to="/chess/puzzles">체스 퍼즐</Link>
           <Link to="/chess/play/easy">PC와 대전</Link>
         </p>
@@ -248,6 +255,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
       <SummaryTiles
         tiles={[
           { label: '스도쿠 완료', value: String(data.sudoku.length), sub: PERIOD_TEXT[period] },
+          { label: '가쿠로 완료', value: String(data.kakuro.length), sub: PERIOD_TEXT[period] },
           {
             label: '퍼즐 정답률',
             value: formatPercent(puzzleTotals.attempts ? puzzleTotals.solved / puzzleTotals.attempts : undefined),
@@ -356,34 +364,7 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
           </p>
         ) : (
           <>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <caption>난이도별 기록</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">난이도</th>
-                    <th scope="col">완료</th>
-                    <th scope="col">최고 기록</th>
-                    <th scope="col">중앙값</th>
-                    <th scope="col">평균 힌트</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DIFFICULTIES.map((d) => {
-                    const s = view.byDifficulty[d]
-                    return (
-                      <tr key={d}>
-                        <th scope="row">{d}</th>
-                        <td>{s.count}</td>
-                        <td>{formatDuration(s.bestMs)}</td>
-                        <td>{formatDuration(s.medianMs)}</td>
-                        <td>{formatDecimal(s.avgHints)}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DifficultyTable rows={view.byDifficulty} />
 
             <h3>기법별 숙련도 · 힌트 없이 푼 비율</h3>
             {view.mastery.length > 0 ? (
@@ -413,6 +394,31 @@ function Dashboard({ data: all, now }: { data: DashboardData; now: number }) {
             <p className={styles.note}>
               <Link to="/sudoku/learn">기법 사다리 지도에서 보기 →</Link>
             </p>
+          </>
+        )}
+      </section>
+
+      <section className={styles.section} aria-labelledby="stats-kakuro">
+        <h2 id="stats-kakuro">가쿠로</h2>
+        {data.kakuro.length === 0 ? (
+          <p className={styles.emptyInline}>
+            완료한 문제가 없습니다. <Link to="/kakuro/play/easy">easy 문제 풀기</Link>
+          </p>
+        ) : (
+          <>
+            <DifficultyTable rows={view.kakuroByDifficulty} />
+            <h3>기법별 숙련도 · 힌트 없이 푼 비율</h3>
+            <BarList
+              label="가쿠로 기법별 힌트 없이 푼 비율"
+              rows={view.kakuroMastery.map((t) => ({
+                key: t.id,
+                label: t.name,
+                rate: t.noHintRate,
+                valueText: formatPercent(t.noHintRate),
+                meta: `${t.solved}문제 · 평균 ${formatDuration(t.avgMs)}`,
+                action: <Link to={`/kakuro/play/${K_TECHNIQUE_BY_ID[t.id].difficulty}`}>연습</Link>,
+              }))}
+            />
           </>
         )}
       </section>

@@ -99,7 +99,7 @@ describe('기록 대시보드', () => {
     expect(focusable).toHaveLength(1)
     expect(focusable[0]).toHaveAttribute('data-date', '2026-12-19')
     fireEvent.keyDown(grid, { key: 'ArrowUp' })
-    expect(screen.getByText('2026-12-18 · 스도쿠 1 · 퍼즐 0 · 대국 0')).toBeInTheDocument()
+    expect(screen.getByText('2026-12-18 · 스도쿠 1 · 가쿠로 0 · 퍼즐 0 · 대국 0')).toBeInTheDocument()
 
     // 추이 차트: ← 로 마지막 주부터 읽기, 범례로 계열 끄기
     const chart = screen.getByRole('group', { name: /스도쿠 풀이 시간 중앙값/ })
@@ -137,5 +137,22 @@ describe('기록 대시보드', () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/stats'] })
     render(<RouterProvider router={router} />)
     expect(await screen.findByRole('heading', { name: '풀이 기록' })).toBeInTheDocument()
+  })
+
+  it('가쿠로 기록을 타일·난이도 표·기법 숙련도에 보여 준다', async () => {
+    await addRecord({ game: 'kakuro', difficulty: 'medium', durationMs: 240_000, hintsUsed: 0, finishedAt: NOW, techniques: ['single', 'uniqueCombo', 'comboElimination'] })
+    await addRecord({ game: 'kakuro', difficulty: 'medium', durationMs: 360_000, hintsUsed: 1, finishedAt: NOW - DAY, techniques: ['single', 'requiredDigit'] })
+    renderDashboard()
+    expect((await screen.findByText('가쿠로 완료')).nextElementSibling).toHaveTextContent('2')
+    const section = screen.getByRole('region', { name: '가쿠로' })
+    expect(within(section).getByRole('row', { name: /^medium/ })).toHaveTextContent('4:00')
+    const mastery = within(section).getByRole('list', { name: '가쿠로 기법별 힌트 없이 푼 비율' })
+    expect(within(mastery).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(mastery).getAllByRole('link', { name: '연습' })[0]).toHaveAttribute('href', '/kakuro/play/easy')
+    // 활동 칸: 어제로 갔다가 오늘로 돌아오면 오늘 내역 툴팁
+    const grid = screen.getByRole('group', { name: /방향키로 날짜/ })
+    fireEvent.keyDown(grid, { key: 'ArrowUp' })
+    fireEvent.keyDown(grid, { key: 'ArrowDown' })
+    expect(screen.getByText('2026-12-19 · 스도쿠 0 · 가쿠로 1 · 퍼즐 0 · 대국 0')).toBeInTheDocument()
   })
 })

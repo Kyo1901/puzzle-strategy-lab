@@ -32,9 +32,9 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'kakuro',
     name: '가쿠로',
-    summary: '합 조합(고유 조합) 공식으로 푸는 숫자 퍼즐.',
+    summary: '합만 주어지는 숫자 퍼즐. 조합표와 기법 사다리로 추측 없이 풉니다.',
     phase: 'Phase 5',
-    available: false,
+    available: true,
   },
 ]
 
