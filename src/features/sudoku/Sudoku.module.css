@@ -38,9 +38,13 @@
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   aspect-ratio: 1;
+  /* 칸 틈·모서리·그림자는 스킨 토큰 (모눈·클럽은 0, 타일은 틈이 있는 둥근 타일) */
+  gap: var(--cell-gap);
   border: 2.5px solid var(--color-rule);
+  border-radius: calc(var(--cell-radius) * 2); /* 모눈·클럽 0, 타일 12px */
+  box-shadow: var(--tile-shadow);
   overflow: hidden;
-  background: var(--color-surface);
+  background: var(--color-surface-2);
   user-select: none;
   touch-action: manipulation;
 }
@@ -49,19 +53,24 @@
   position: relative;
   display: grid;
   place-items: center;
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--cell-line);
+  border-bottom: 1px solid var(--cell-line);
+  border-radius: var(--cell-radius);
+  /* 투명 선일 때 판 바탕이 보이도록 칸 배경은 테두리 안쪽까지만 */
+  background-color: var(--color-surface);
+  background-clip: padding-box;
   cursor: pointer;
   font-family: var(--font-display);
   transition: background-color 120ms var(--ease);
 }
 
 .edgeRight {
-  border-right: 2px solid var(--color-rule);
+  /* 3×3 경계: 타일 스킨은 칸 틈만큼 더 넓혀 상자가 떨어져 보이게 */
+  border-right: calc(2px + var(--cell-gap)) solid var(--box-line);
 }
 
 .edgeBottom {
-  border-bottom: 2px solid var(--color-rule);
+  border-bottom: calc(2px + var(--cell-gap)) solid var(--box-line);
 }
 
 .cell:nth-child(9n) {

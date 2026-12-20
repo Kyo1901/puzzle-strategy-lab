@@ -1,3 +1,4 @@
+import { gameColor } from '../core/gameColor'
 import { Link } from 'react-router'
 import { PaperSudoku } from '../components/PaperSudoku'
 import { DIFFICULTY_NAME } from '../core/difficulty'
@@ -126,7 +127,7 @@ export function HomePage() {
             const game = findGame(entry.id)
             if (!game) return null
             return (
-              <li key={entry.id} className={styles.tocRow}>
+              <li key={entry.id} className={styles.tocRow} style={gameColor(entry.id)}>
                 <h3 className={styles.tocName}>
                   <Link to={`/${entry.id}`}>{game.name}</Link>
                 </h3>

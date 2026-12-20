@@ -24,7 +24,7 @@ export const THEME_STORAGE_KEY = 'psl-theme'
 export const SKIN_STORAGE_KEY = 'psl-skin'
 
 /** 이 빌드에 포함된 스킨. 스킨을 추가할 때 여기와 src/styles/skins/ 만 늘린다. */
-export const AVAILABLE_SKINS: readonly Skin[] = ['notebook', 'club']
+export const AVAILABLE_SKINS: readonly Skin[] = ['notebook', 'club', 'tiles']
 
 /** 기본 스킨 */
 export const DEFAULT_SKIN: Skin = 'notebook'
@@ -141,6 +141,8 @@ const SKIN_FONTS: Partial<Record<Skin, () => Promise<unknown>>> = {
       import('@fontsource/gothic-a1/500.css'),
       import('@fontsource/gothic-a1/700.css'),
     ]),
+  // 숫자 타일: 제목 Do Hyeon, 본문 Noto Sans KR 가변 글꼴 (OFL-1.1)
+  tiles: () => Promise.all([import('@fontsource/do-hyeon/400.css'), import('@fontsource-variable/noto-sans-kr')]),
 }
 
 /** 이미 불러오기 시작한 스킨 (중복 요청 방지) */

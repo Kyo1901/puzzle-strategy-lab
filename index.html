@@ -17,7 +17,7 @@
           saved = localStorage.getItem('psl-theme')
           skin = localStorage.getItem('psl-skin')
         } catch (e) {}
-        var skins = ['notebook', 'club'] // AVAILABLE_SKINS 와 같게 유지
+        var skins = ['notebook', 'club', 'tiles'] // AVAILABLE_SKINS 와 같게 유지
         var root = document.documentElement
         var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         root.dataset.skin = skins.indexOf(skin) >= 0 ? skin : 'notebook'
