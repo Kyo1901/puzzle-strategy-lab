@@ -47,10 +47,11 @@
   --kakuro-clue: #ffffff;
   --kakuro-white: #ffffff;
 
-  /* 차트 (6e 에서 종이 배경 기준으로 재검증) */
-  --chart-warn: #b45309;
-  --chart-teal: #0d7d72;
-  --chart-pink: #be185d;
+  /* 차트 범주색 (dataviz 검증기: 흰 판 #ffffff 기준 4색 인접 쌍 모두 통과, CVD ΔE ≥ 20) */
+  --chart-teal: #00897b;
+  --chart-ink: #2448a8;
+  --chart-warn: #c2570c;
+  --chart-violet: #9333ea;
 
   --shadow-card: none;
   --header-bg: var(--color-bg);
@@ -94,9 +95,11 @@
   --kakuro-clue: #e4e7ee;
   --kakuro-white: #1b2230;
 
-  --chart-warn: #f0a35e;
-  --chart-teal: #4fc1b3;
-  --chart-pink: #f472b6;
+  /* 다크 차트 범주색 (판 #1b2230 기준 명도 대역·CVD·대비 모두 통과). 잉크(#8fb0ff)는 너무 밝아 차트용 별도 단계 */
+  --chart-teal: #1f9e8f;
+  --chart-ink: #6f8fe8;
+  --chart-warn: #d97b2a;
+  --chart-violet: #b06ee6;
 
   --shadow-card: none;
   --header-bg: var(--color-bg);

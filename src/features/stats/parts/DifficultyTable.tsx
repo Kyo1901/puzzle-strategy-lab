@@ -1,3 +1,4 @@
+import { difficultyLabel } from '../../../core/difficulty'
 import { DIFFICULTIES, type Difficulty } from '../../../core/types'
 import type { DifficultySummary } from '../aggregate'
 import { formatDecimal, formatDuration } from '../format'
@@ -26,7 +27,7 @@ export function DifficultyTable({ rows }: { rows: Record<Difficulty, DifficultyS
             const s = rows[d]
             return (
               <tr key={d}>
-                <th scope="row">{d}</th>
+                <th scope="row">{difficultyLabel(d)}</th>
                 <td>{s.count}</td>
                 <td>{formatDuration(s.bestMs)}</td>
                 <td>{formatDuration(s.medianMs)}</td>
