@@ -1,5 +1,7 @@
 import { Eraser, Lightbulb, PencilLine, Redo2, Sparkles, Undo2 } from 'lucide-react'
+import { useLongPress } from '../../lib/useLongPress'
 import { remainingCounts } from './gameActions'
+import { LockHint } from './LockHint'
 import styles from './Sudoku.module.css'
 import { useSudokuGame } from './useSudokuGame'
 
@@ -8,6 +10,15 @@ export function Controls() {
   const s = useSudokuGame()
   const remaining = remainingCounts(s.values)
   const disabled = s.status !== 'playing'
+  // 길게 누르기 = 숫자 고정, 짧게 누르기 = 고정 중이면 고정 옮기기/해제, 아니면 선택 칸에 입력
+  const press = useLongPress<number>(
+    (d) => useSudokuGame.getState().toggleLock(d),
+    (d) => {
+      const g = useSudokuGame.getState()
+      if (g.lockedDigit !== null) g.toggleLock(d)
+      else g.input(d)
+    },
+  )
 
   return (
     <div className={styles.controls}>
@@ -37,16 +48,18 @@ export function Controls() {
           <button
             key={d}
             type="button"
-            className={`${styles.padButton} ${s.noteMode ? styles.padNote : ''}`}
-            onClick={() => s.input(d)}
+            className={`${styles.padButton} ${s.noteMode ? styles.padNote : ''} ${s.lockedDigit === d ? styles.padLocked : ''}`}
+            {...press(d)}
             disabled={disabled || remaining[d] === 0}
-            aria-label={`${d} 입력 (남은 ${remaining[d]}개)`}
+            aria-label={`${d} 입력 (남은 ${remaining[d]}개, 길게 누르면 고정)`}
+            aria-pressed={s.lockedDigit === d}
           >
             <span>{d}</span>
             <small>{remaining[d]}</small>
           </button>
         ))}
       </div>
+      <LockHint locked={s.lockedDigit} noteMode={s.noteMode} />
     </div>
   )
 }

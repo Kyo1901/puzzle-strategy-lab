@@ -5,7 +5,7 @@ import { conflictsOf, useSudokuGame, visibleCandidates } from './useSudokuGame'
 
 /** 9×9 보드. 선택·피어·같은 숫자·충돌·힌트 강조를 계산해 칸에 넘긴다. */
 export function SudokuBoard() {
-  const { values, notes, given, selected, autoCandidates, hint, hintStage, select } = useSudokuGame()
+  const { values, notes, given, selected, lockedDigit, autoCandidates, hint, hintStage, tapCell } = useSudokuGame()
   const cands = useMemo(() => visibleCandidates({ values, notes, autoCandidates }), [values, notes, autoCandidates])
   const conflicts = useMemo(() => new Set(conflictsOf(values)), [values])
 
@@ -23,7 +23,8 @@ export function SudokuBoard() {
   // 힌트 3단계에서 제거 대상 칸은 메모가 없어도 계산 후보를 보여 준다
   const autoAll = useMemo(() => visibleCandidates({ values, notes, autoCandidates: true }), [values, notes])
 
-  const selectedValue = selected !== null ? values[selected] : 0
+  // 같은 숫자 강조 기준: 숫자 고정 중이면 고정 숫자, 아니면 선택 칸의 값
+  const selectedValue = lockedDigit ?? (selected !== null ? values[selected] : 0)
 
   return (
     <div className={styles.board} role="grid" aria-label="스도쿠 보드">
@@ -51,7 +52,7 @@ export function SudokuBoard() {
             evidence={evidenceDigits.get(i) ?? 0}
             placement={placeByCell.get(i) ?? 0}
             mistake={hintStage >= 2 && (hint?.mistakes ?? []).includes(i)}
-            onSelect={select}
+            onSelect={tapCell}
           />
         )
       })}

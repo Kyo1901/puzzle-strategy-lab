@@ -12,6 +12,7 @@
   gap: calc(1px + var(--cell-gap));
   user-select: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; /* 휴대폰 기본 파란 탭 강조 대신 선택 색만 보이게 */
 }
 
 .black,
@@ -74,9 +75,13 @@
   transition: background-color 120ms var(--ease);
 }
 
-/* 잉크 틴트 농도: 같은 런 < 힌트 칸 < 선택 (스도쿠와 같은 규칙) */
+/* 잉크 틴트 농도: 같은 런 < 고정 숫자 < 힌트 칸 < 선택 (스도쿠와 같은 규칙) */
 .inRun {
   background: color-mix(in srgb, var(--color-accent) 8%, var(--kakuro-white));
+}
+
+.same {
+  background: color-mix(in srgb, var(--color-accent) 13%, var(--kakuro-white));
 }
 
 .focus {

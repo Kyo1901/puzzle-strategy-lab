@@ -40,6 +40,8 @@ export interface KakuroGameState {
   notes: number[]
   selected: number | null
   noteMode: boolean
+  /** 숫자판을 길게 눌러 고정한 숫자: 누르는 칸마다 이 숫자(메모 모드면 메모)가 들어간다 */
+  lockedDigit: number | null
   autoCandidates: boolean
   past: Snapshot[]
   future: Snapshot[]
@@ -52,6 +54,10 @@ export interface KakuroGameState {
   resume(progress: KakuroProgress): void
   setLoading(): void
   select(cell: number | null): void
+  /** 칸 누르기: 숫자 고정 중이면 그 칸에 입력, 아니면 선택/해제 토글 */
+  tapCell(cell: number): void
+  /** 숫자 고정 켜기/옮기기/해제 (같은 숫자면 해제) */
+  toggleLock(digit: number): void
   moveSelection(dr: number, dc: number): void
   input(digit: number): void
   erase(): void
@@ -85,7 +91,7 @@ export const useKakuroGame = create<KakuroGameState>()((set, get) => {
     if (!s.puzzle || !s.board) return
     const solved = s.board.cells.every((c) => s.values[c] === s.solution[c])
     if (solved && s.status !== 'solved') {
-      set({ status: 'solved', selected: null })
+      set({ status: 'solved', selected: null, lockedDigit: null })
       const id = s.puzzle.id
       void addRecord({
         game: 'kakuro',
@@ -104,7 +110,7 @@ export const useKakuroGame = create<KakuroGameState>()((set, get) => {
 
   const fresh = (puzzle: KakuroPuzzle, values: number[], notes: number[], elapsedMs: number, hintsUsed: number) => {
     const { board, solution } = boardOf(puzzle)
-    set({ status: 'playing', puzzle, board, solution, values, notes, selected: null, past: [], future: [], hint: null, hintStage: 0, hintsUsed, elapsedMs })
+    set({ status: 'playing', puzzle, board, solution, values, notes, selected: null, lockedDigit: null, past: [], future: [], hint: null, hintStage: 0, hintsUsed, elapsedMs })
   }
 
   return {
@@ -116,6 +122,7 @@ export const useKakuroGame = create<KakuroGameState>()((set, get) => {
     notes: [],
     selected: null,
     noteMode: false,
+    lockedDigit: null,
     autoCandidates: false,
     past: [],
     future: [],
@@ -143,6 +150,23 @@ export const useKakuroGame = create<KakuroGameState>()((set, get) => {
       // 흑칸(단서 칸)은 선택하지 않는다
       if (cell !== null && board && !board.white[cell]) return
       set({ selected: cell })
+    },
+
+    tapCell(cell) {
+      const s = get()
+      // 흑칸(단서 칸)은 누르지 않은 것으로 본다
+      if (!s.board?.white[cell]) return
+      if (s.lockedDigit === null) {
+        set({ selected: s.selected === cell ? null : cell })
+        return
+      }
+      set({ selected: cell })
+      get().input(s.lockedDigit)
+    },
+
+    toggleLock(digit) {
+      if (get().status !== 'playing') return
+      set({ lockedDigit: get().lockedDigit === digit ? null : digit })
     },
 
     moveSelection(dr, dc) {
