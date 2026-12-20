@@ -3,7 +3,7 @@
  * 키 이름 규칙과 직렬화 방식을 한 곳에 모아, 게임 코드가 저장 방식에 의존하지 않게 한다.
  */
 import { clear, createStore, del, entries, get, keys, set, setMany, type UseStore } from 'idb-keyval'
-import type { Difficulty, GameId } from '../core/types'
+import { DIFFICULTIES, type Difficulty, type GameId } from '../core/types'
 
 /** 완료한 풀이 1건의 기록 */
 export interface SolveRecord {
@@ -32,31 +32,85 @@ function getStore(): UseStore {
   return store
 }
 
-/** 진행 중인 판 저장 키 */
-const progressKey = (game: GameId) => `progress:${game}`
+/**
+ * 진행 판 저장 칸 (plan.md 18.5): 난이도마다 1칸 + 학습 문서에서 연 연습 판 1칸.
+ * 칸을 나눠 두면 다른 난이도나 연습을 열어도 풀던 판이 사라지지 않는다.
+ */
+export type ProgressSlot = Difficulty | 'practice'
+
+/**
+ * 진행 판 저장 키.
+ * 칸 없이 부르면 옛 형식(게임당 1칸, `progress:<game>`) — 체스 대국이 그대로 쓴다.
+ */
+const progressKey = (game: GameId, slot?: ProgressSlot) => (slot ? `progress:${game}:${slot}` : `progress:${game}`)
 /** 기록 키 접두사. 뒤에 완료 시각을 붙여 정렬 가능하게 한다. */
 const RECORD_PREFIX = 'record:'
 
 /**
- * 진행 중인 판을 저장한다. 게임당 1개만 유지한다.
+ * 진행 중인 판을 저장한다.
  * @param game 게임 id
+ * @param slot 저장 칸 (생략하면 게임당 1칸)
  * @param state 직렬화 가능한 진행 상태
  */
-export function saveProgress<S>(game: GameId, state: S): Promise<void> {
-  return set(progressKey(game), state, getStore())
+export function saveProgress<S>(game: GameId, state: S): Promise<void>
+export function saveProgress<S>(game: GameId, slot: ProgressSlot, state: S): Promise<void>
+export function saveProgress<S>(game: GameId, ...args: [S] | [ProgressSlot, S]): Promise<void> {
+  const [slot, state] = args.length === 2 ? args : [undefined, args[0]]
+  return set(progressKey(game, slot), state, getStore())
 }
 
 /**
- * 진행 중인 판을 불러온다.
+ * 진행 중인 판을 불러온다. 칸을 지정하면 옛 키를 먼저 옮긴다.
+ * @param game 게임 id
+ * @param slot 저장 칸 (생략하면 게임당 1칸)
  * @returns 저장된 상태, 없으면 undefined
  */
-export function loadProgress<S>(game: GameId): Promise<S | undefined> {
-  return get<S>(progressKey(game), getStore())
+export async function loadProgress<S>(game: GameId, slot?: ProgressSlot): Promise<S | undefined> {
+  if (slot) await migrateLegacyProgress(game)
+  return get<S>(progressKey(game, slot), getStore())
 }
 
-/** 진행 중인 판을 삭제한다(완료·포기 시). */
-export function clearProgress(game: GameId): Promise<void> {
-  return del(progressKey(game), getStore())
+/**
+ * 진행 중인 판을 삭제한다(완료·포기 시).
+ * @param game 게임 id
+ * @param slot 저장 칸 (생략하면 게임당 1칸)
+ */
+export function clearProgress(game: GameId, slot?: ProgressSlot): Promise<void> {
+  return del(progressKey(game, slot), getStore())
+}
+
+/**
+ * 게임의 모든 칸별 진행 판을 읽는다 (홈 "이어서 풀기"·허브 표시용). 옛 키를 먼저 옮긴다.
+ * @param game 게임 id
+ * @returns [칸, 저장값] 목록 (순서 없음)
+ */
+export async function listProgress<S>(game: GameId): Promise<[ProgressSlot, S][]> {
+  await migrateLegacyProgress(game)
+  const prefix = `progress:${game}:`
+  const all = await entries<IDBValidKey, S>(getStore())
+  return all
+    .filter(([k]) => typeof k === 'string' && k.startsWith(prefix))
+    .map(([k, v]) => [(k as string).slice(prefix.length) as ProgressSlot, v])
+}
+
+/**
+ * 옛 키(`progress:<game>`, 게임당 1칸)를 그 판 난이도 칸으로 한 번 옮긴다.
+ * 백업에서 가져온 옛 키도 다음 읽기 때 같은 길로 처리된다.
+ * 그 칸에 이미 판이 있으면 칸의 판을 남기고 옛 키만 지운다.
+ * @param game 게임 id
+ */
+export async function migrateLegacyProgress(game: GameId): Promise<void> {
+  // 체스 대국은 옛 형식(게임당 1칸)을 그대로 쓴다
+  if (game === 'chess') return
+  const s = getStore()
+  const legacy = await get<{ puzzle?: { difficulty?: unknown } }>(progressKey(game), s)
+  if (legacy === undefined) return
+  const difficulty = legacy?.puzzle?.difficulty
+  if (typeof difficulty === 'string' && (DIFFICULTIES as readonly string[]).includes(difficulty)) {
+    const key = progressKey(game, difficulty as Difficulty)
+    if ((await get(key, s)) === undefined) await set(key, legacy, s)
+  }
+  await del(progressKey(game), s)
 }
 
 /**

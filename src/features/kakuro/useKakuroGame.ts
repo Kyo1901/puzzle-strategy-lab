@@ -23,6 +23,8 @@ export interface KakuroProgress {
   notes: number[]
   elapsedMs: number
   hintsUsed: number
+  /** 마지막 저장 시각 (홈 "이어서 풀기"가 가장 최근 판을 고를 때 사용, plan.md 18.5) */
+  updatedAt?: number
 }
 
 /** 다 푼 문제 id 목록 저장 키 (세트에서 아직 안 푼 판부터 고르는 데 쓴다) */
@@ -102,10 +104,18 @@ export const useKakuroGame = create<KakuroGameState>()((set, get) => {
         techniques: [...s.puzzle.techniques],
       })
       void loadValue<string[]>(SOLVED_KEY).then((ids = []) => (ids.includes(id) ? undefined : saveValue(SOLVED_KEY, [...ids, id])))
-      void clearProgress('kakuro')
+      void clearProgress('kakuro', s.puzzle.difficulty)
       return
     }
-    void saveProgress<KakuroProgress>('kakuro', { puzzle: s.puzzle, values: s.values, notes: s.notes, elapsedMs: s.elapsedMs, hintsUsed: s.hintsUsed })
+    // 난이도별 칸에 저장 (다른 난이도를 열어도 이 판은 남는다)
+    void saveProgress<KakuroProgress>('kakuro', s.puzzle.difficulty, {
+      puzzle: s.puzzle,
+      values: s.values,
+      notes: s.notes,
+      elapsedMs: s.elapsedMs,
+      hintsUsed: s.hintsUsed,
+      updatedAt: Date.now(),
+    })
   }
 
   const fresh = (puzzle: KakuroPuzzle, values: number[], notes: number[], elapsedMs: number, hintsUsed: number) => {

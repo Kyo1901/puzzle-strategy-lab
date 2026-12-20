@@ -21,7 +21,7 @@ export function pickNext(set: readonly KakuroPuzzle[], solved: readonly string[]
 }
 
 /**
- * 새 게임을 시작한다. 같은 난이도의 저장된 진행이 있으면 이어서 푼다.
+ * 새 게임을 시작한다. 그 난이도 칸에 저장된 진행이 있으면 이어서 푼다.
  * @param forceNew true 면 저장된 진행을 무시하고 다음 판으로
  */
 export async function startKakuro(difficulty: Difficulty, forceNew = false): Promise<void> {
@@ -29,7 +29,8 @@ export async function startKakuro(difficulty: Difficulty, forceNew = false): Pro
   const current = game.puzzle?.id
   game.setLoading()
   if (!forceNew) {
-    const saved = await loadProgress<KakuroProgress>('kakuro')
+    // 그 난이도 칸만 본다 (plan.md 18.5)
+    const saved = await loadProgress<KakuroProgress>('kakuro', difficulty)
     if (saved && saved.puzzle.difficulty === difficulty) {
       game.resume(saved)
       return

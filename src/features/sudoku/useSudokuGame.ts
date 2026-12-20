@@ -6,8 +6,9 @@ import { create } from 'zustand'
 import type { SudokuPuzzle } from '../../core/sudoku/generator'
 import { ALL_CANDIDATES, bit, createGrid, findConflicts, parseValues, PEERS } from '../../core/sudoku/grid'
 import { getHint, type SudokuHint } from '../../core/sudoku/hint'
+import type { TechniqueId } from '../../core/sudoku/techniques'
 import type { Difficulty } from '../../core/types'
-import { addRecord, clearProgress, saveProgress } from '../../lib/storage'
+import { addRecord, clearProgress, saveProgress, type ProgressSlot } from '../../lib/storage'
 
 /** 실행 취소 단위: 값·메모 스냅숏 */
 interface Snapshot {
@@ -15,13 +16,23 @@ interface Snapshot {
   notes: number[]
 }
 
-/** IndexedDB 에 저장하는 진행 상태 */
+/** 연습 판의 출처 (학습 문서에서 연 기법·예제) */
+export interface PracticeSource {
+  technique?: TechniqueId
+  example?: string
+}
+
+/** IndexedDB 에 저장하는 진행 상태 (칸: 난이도별 또는 연습, plan.md 18.5) */
 export interface SudokuProgress {
   puzzle: SudokuPuzzle
   values: number[]
   notes: number[]
   elapsedMs: number
   hintsUsed: number
+  /** 마지막 저장 시각 (홈 "이어서 풀기"가 가장 최근 판을 고를 때 사용) */
+  updatedAt?: number
+  /** 연습 칸이면 출처 */
+  source?: PracticeSource
 }
 
 export type GameStatus = 'idle' | 'loading' | 'playing' | 'solved'
@@ -29,6 +40,10 @@ export type GameStatus = 'idle' | 'loading' | 'playing' | 'solved'
 export interface SudokuGameState {
   status: GameStatus
   puzzle: SudokuPuzzle | null
+  /** 이 판을 저장하는 칸 (난이도 또는 연습) */
+  slot: ProgressSlot
+  /** 연습 판이면 출처 */
+  source: PracticeSource | undefined
   /** 문제로 주어진 칸 여부 */
   given: boolean[]
   solution: number[]
@@ -49,7 +64,11 @@ export interface SudokuGameState {
   hintsUsed: number
   elapsedMs: number
 
-  start(puzzle: SudokuPuzzle): void
+  /**
+   * 새 판 시작
+   * @param source 지정하면 연습 칸에 저장 (기법·예제 연습)
+   */
+  start(puzzle: SudokuPuzzle, source?: PracticeSource): void
   resume(progress: SudokuProgress): void
   setLoading(): void
   select(cell: number | null): void
@@ -108,23 +127,35 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
         finishedAt: Date.now(),
         techniques: [...s.puzzle.techniques],
       })
-      void clearProgress('sudoku')
+      void clearProgress('sudoku', s.slot)
       return
     }
-    void saveProgress<SudokuProgress>('sudoku', {
+    void saveProgress<SudokuProgress>('sudoku', s.slot, {
       puzzle: s.puzzle,
       values: s.values,
       notes: s.notes,
       elapsedMs: s.elapsedMs,
       hintsUsed: s.hintsUsed,
+      updatedAt: Date.now(),
+      ...(s.source ? { source: s.source } : {}),
     })
   }
 
-  const fresh = (puzzle: SudokuPuzzle, values: number[], notes: number[], elapsedMs: number, hintsUsed: number) => {
+  const fresh = (
+    puzzle: SudokuPuzzle,
+    values: number[],
+    notes: number[],
+    elapsedMs: number,
+    hintsUsed: number,
+    source: PracticeSource | undefined,
+  ) => {
     const givens = parseValues(puzzle.givens)
     set({
       status: 'playing',
       puzzle,
+      // 출처가 있으면 연습 칸, 아니면 그 난이도 칸
+      slot: source ? 'practice' : (puzzle.difficulty as Difficulty),
+      source,
       given: givens.map((v) => v !== 0),
       solution: parseValues(puzzle.solution),
       values,
@@ -143,6 +174,8 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
   return {
     status: 'idle',
     puzzle: null,
+    slot: 'easy',
+    source: undefined,
     given: [],
     solution: [],
     values: [],
@@ -158,13 +191,13 @@ export const useSudokuGame = create<SudokuGameState>()((set, get) => {
     hintsUsed: 0,
     elapsedMs: 0,
 
-    start(puzzle) {
-      fresh(puzzle, parseValues(puzzle.givens), new Array<number>(81).fill(0), 0, 0)
+    start(puzzle, source) {
+      fresh(puzzle, parseValues(puzzle.givens), new Array<number>(81).fill(0), 0, 0, source)
       afterChange()
     },
 
     resume(p) {
-      fresh(p.puzzle, p.values, p.notes, p.elapsedMs, p.hintsUsed)
+      fresh(p.puzzle, p.values, p.notes, p.elapsedMs, p.hintsUsed, p.source)
     },
 
     setLoading() {
