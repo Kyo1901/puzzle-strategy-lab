@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { THEME_STORAGE_KEY } from '../../src/lib/appearance'
+import { gameSkinKey, THEME_STORAGE_KEY } from '../../src/lib/appearance'
 import { addRecord, clearAll, listRecords } from '../../src/lib/storage'
 import { routes } from '../../src/routes'
 
@@ -50,6 +50,33 @@ describe('설정 화면 (/settings)', () => {
     renderSettings()
     fireEvent.click(await screen.findByRole('button', { name: '다크 모드로 전환' }))
     expect(screen.getByRole('radio', { name: /^다크/ })).toBeChecked()
+  })
+
+  it('디자인 탭: 게임 탭에서 고른 스킨은 그 게임 화면에만 적용된다', async () => {
+    const router = createMemoryRouter(routes, { initialEntries: ['/settings'] })
+    render(<RouterProvider router={router} />)
+
+    const chessTab = await screen.findByRole('tab', { name: '체스' })
+    expect(screen.getByRole('tab', { name: '공통' })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(chessTab)
+    expect(chessTab).toHaveAttribute('aria-selected', 'true')
+    // 게임 탭 기본값은 공통 따르기
+    expect(screen.getByRole('radio', { name: /공통 설정 따르기/ })).toBeChecked()
+
+    fireEvent.click(screen.getByRole('radio', { name: /클럽 테이블/ }))
+    expect(localStorage.getItem(gameSkinKey('chess'))).toBe('club')
+    // 설정 화면 자체는 공통 스킨 그대로
+    expect(document.documentElement.dataset.skin).toBe('notebook')
+
+    // 방향키로 다음 탭(가쿠로)
+    fireEvent.keyDown(chessTab, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: '가쿠로' })).toHaveAttribute('aria-selected', 'true')
+
+    // 체스 화면으로 가면 클럽, 홈으로 오면 다시 모눈
+    await router.navigate('/chess')
+    await waitFor(() => expect(document.documentElement.dataset.skin).toBe('club'))
+    await router.navigate('/')
+    await waitFor(() => expect(document.documentElement.dataset.skin).toBe('notebook'))
   })
 
   it('전체 초기화는 확인 후 기록을 지운다', async () => {

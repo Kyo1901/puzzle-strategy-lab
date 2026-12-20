@@ -8,6 +8,14 @@
 .section { margin-top: var(--space-7); padding-top: var(--space-3); border-top: 1.5px solid var(--color-rule); }
 .section h2 { margin: 0 0 var(--space-4); font-size: 1.6rem; font-weight: 700; }
 
+/* 디자인 범위 탭: 밑줄 탭 (퍼즐 난이도 탭과 같은 모양) */
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-bottom: 1px solid var(--color-border); }
+.tab { min-height: 44px; padding: 0 var(--space-4); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--color-text-muted); font: inherit; font-weight: 600; cursor: pointer; }
+.tab:hover { color: var(--color-text); }
+.tab[aria-selected='true'] { color: var(--color-text); border-bottom-color: var(--color-accent); }
+.skinPanel { padding-top: var(--space-3); }
+.scopeNote { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: 0.9rem; }
+
 /* 선택지 공통: 줄 하나가 한 선택지, 고른 줄은 왼쪽 잉크 선 */
 .skinList,
 .themeList { display: grid; border-top: 1px solid var(--color-border); }

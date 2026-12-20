@@ -13,14 +13,18 @@
       ;(function () {
         var saved = null
         var skin = null
+        var gameSkin = null
+        // 게임 화면(#/sudoku/... 등)이면 게임별 스킨이 공통 스킨보다 우선 (SKIN_GAMES 와 같게 유지)
+        var game = /^#\/(sudoku|chess|kakuro)(?:[\/?]|$)/.exec(location.hash)
         try {
           saved = localStorage.getItem('psl-theme')
           skin = localStorage.getItem('psl-skin')
+          if (game) gameSkin = localStorage.getItem('psl-skin-' + game[1])
         } catch (e) {}
         var skins = ['notebook', 'club', 'tiles'] // AVAILABLE_SKINS 와 같게 유지
         var root = document.documentElement
         var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        root.dataset.skin = skins.indexOf(skin) >= 0 ? skin : 'notebook'
+        root.dataset.skin = skins.indexOf(gameSkin) >= 0 ? gameSkin : skins.indexOf(skin) >= 0 ? skin : 'notebook'
         root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light'
       })()
     </script>

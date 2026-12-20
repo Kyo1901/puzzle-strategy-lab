@@ -1,12 +1,18 @@
 import { Settings } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { useLayoutEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { GAMES } from '../core/games'
 import { REPO_URL } from '../core/site'
+import { gameFromPath, setCurrentGame } from '../lib/appearance'
 import styles from './Layout.module.css'
 import { ThemeToggle } from './ThemeToggle'
 
 /** 공통 레이아웃: 워드마크 헤더(굵은 괘선) + 본문 + 라이선스 푸터 (plan.md 15.4) */
 export function Layout() {
+  const { pathname } = useLocation()
+  // 게임 화면이면 그 게임에 정한 스킨으로 바꾼다 (plan.md 16.10). 그리기 전에 바꿔 깜빡임을 막는다
+  useLayoutEffect(() => setCurrentGame(gameFromPath(pathname)), [pathname])
+
   // 활성 메뉴 스타일 지정
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? `${styles.link} ${styles.active}` : styles.link
