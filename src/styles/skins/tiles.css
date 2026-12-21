@@ -69,7 +69,15 @@
   --game-chess: #1a6e4c; /* 5.1 */
   --game-kakuro: #7d5a07; /* 5.1, 시안의 #e3a81b 는 글자 대비 부족 */
 
-  color-scheme: light;
+  /* 칸 강조 농도 (plan.md 19.3): 잉크와 칸 바탕을 섞는 비율. 바탕 대비 명도 차 같은 줄 ≥0.06 (틈 있는 타일 ≥0.08), 같은 숫자 ≥0.12, 선택 ≥0.18, 단계끼리 ≥0.03 실측 */
+  --hl-peer: 17%;
+  --hl-area: 23%;
+  --hl-same: 29%;
+  --hl-focus: 36%;
+  --hl-selected: 42%;
+
+  /* only: 브라우저의 '웹페이지 다크 모드'(강제 어둡게)가 라이트 화면 색을 바꾸지 않게 (plan.md 19.1) */
+  color-scheme: only light;
 }
 
 [data-skin='tiles'][data-theme='dark'] {
@@ -102,7 +110,7 @@
   --board-piece-light: #fafafa;
   --board-piece-dark: #1a1d24;
 
-  --kakuro-block: #111318;
+  --kakuro-block: #0a0b0d; /* 흰 칸과 명도 차 ≥0.15 (plan.md 19.3): 흰 칸을 밝히면 선택 칸 글자 대비가 4.5:1 아래로 떨어져 흑칸을 어둡게 함 */
   --kakuro-clue: #e6e8ec;
   --kakuro-white: #2a2e38;
 
@@ -119,6 +127,13 @@
   --game-sudoku: #7d9cf0; /* 6.3 */
   --game-chess: #4fbf8e; /* 7.4 */
   --game-kakuro: #e3a81b; /* 7.9 */
+
+  /* 칸 강조 농도 (plan.md 19.3): 잉크와 칸 바탕을 섞는 비율. 바탕 대비 명도 차 같은 줄 ≥0.06 (틈 있는 타일 ≥0.08), 같은 숫자 ≥0.12, 선택 ≥0.18, 단계끼리 ≥0.03 실측 */
+  --hl-peer: 17%;
+  --hl-area: 23%;
+  --hl-same: 30%;
+  --hl-focus: 36%;
+  --hl-selected: 43%;
 
   color-scheme: dark;
 }
