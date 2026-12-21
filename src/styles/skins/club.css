@@ -73,7 +73,15 @@
   --shadow-card: none;
   --header-bg: var(--color-bg);
 
-  color-scheme: light;
+  /* 칸 강조 농도 (plan.md 19.3): 잉크와 칸 바탕을 섞는 비율. 바탕 대비 명도 차 같은 줄 ≥0.06, 같은 숫자 ≥0.12, 선택 ≥0.18, 단계끼리 ≥0.03 실측 */
+  --hl-peer: 13%;
+  --hl-area: 20%;
+  --hl-same: 26%;
+  --hl-focus: 32%;
+  --hl-selected: 39%;
+
+  /* only: 브라우저의 '웹페이지 다크 모드'(강제 어둡게)가 라이트 화면 색을 바꾸지 않게 (plan.md 19.1) */
+  color-scheme: only light;
 }
 
 /* 밤의 클럽: 초록 펠트, 크림 글씨, 황동 포인트 */
@@ -107,9 +115,9 @@
   --board-piece-light: #fafafa;
   --board-piece-dark: #1a1410;
 
-  --kakuro-block: #0a1813;
+  --kakuro-block: #081410; /* 흰 칸과 명도 차 ≥0.15 (plan.md 19.3): 흰 칸을 밝히면 선택 칸 글자 대비가 4.5:1 아래로 떨어져 흑칸을 어둡게 함 */
   --kakuro-clue: #ede6d3;
-  --kakuro-white: #1f3d32; /* 흑칸(#0a1813)과 확실히 구별되게 한 단계 밝게 */
+  --kakuro-white: #1f3d32; /* 흑칸과 확실히 구별되게 한 단계 밝게 */
 
   /* 다크 차트 범주색 (surface #183329 기준 모두 통과) */
   --chart-teal: #1f9e8f;
@@ -119,6 +127,13 @@
 
   --shadow-card: none;
   --header-bg: var(--color-bg);
+
+  /* 칸 강조 농도 (plan.md 19.3): 잉크와 칸 바탕을 섞는 비율. 바탕 대비 명도 차 같은 줄 ≥0.06, 같은 숫자 ≥0.12, 선택 ≥0.18, 단계끼리 ≥0.03 실측 */
+  --hl-peer: 11%;
+  --hl-area: 17%;
+  --hl-same: 23%;
+  --hl-focus: 29%;
+  --hl-selected: 36%; /* 가쿠로 흰 칸(더 밝음) 기준으로도 선택 ≈0.18, 글자 대비 4.5:1 */
 
   color-scheme: dark;
 }

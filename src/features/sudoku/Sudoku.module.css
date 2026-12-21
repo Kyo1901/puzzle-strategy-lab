@@ -99,26 +99,45 @@
   font-weight: 600;
 }
 
-/* 잉크 틴트 농도: 같은 줄 < 힌트 영역 < 같은 숫자 < 힌트 칸 < 선택 */
+/* 잉크 틴트 농도: 같은 줄 < 힌트 영역 < 같은 숫자 < 힌트 칸 < 선택 (비율은 스킨·명암별 토큰 --hl-*, plan.md 19.3) */
 .peer {
-  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) var(--hl-peer), var(--color-surface));
 }
 
 .area {
-  background: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) var(--hl-area), var(--color-surface));
 }
 
 .same {
-  background: color-mix(in srgb, var(--color-accent) 13%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) var(--hl-same), var(--color-surface));
 }
 
 .focus {
-  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) var(--hl-focus), var(--color-surface));
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 .selected {
-  background: color-mix(in srgb, var(--color-accent) 24%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) var(--hl-selected), var(--color-surface));
+  position: relative;
+}
+
+/*
+ * 색 차와 무관하게 선택 칸이 보이도록 본문색 테두리 (힌트 칸은 잉크 테두리).
+ * inset box-shadow 는 타일 스킨의 투명 칸 경계선(3×3 경계) 쪽에서 잘려 보여, 패딩 상자에 맞춘 가상 요소로 그린다.
+ */
+.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-text);
+  border-radius: var(--cell-radius);
+  pointer-events: none;
+}
+
+/* 선택 칸의 쓴 숫자는 본문색: 잉크색 숫자는 잉크 틴트 바탕에서 대비가 떨어진다 (주어진 숫자와는 굵기로 구분) */
+.selected .value {
+  color: var(--color-text);
 }
 
 /* 빨간 연필: 충돌 숫자 */

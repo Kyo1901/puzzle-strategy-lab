@@ -86,7 +86,15 @@
   --shadow-card: none;
   --header-bg: var(--color-bg);
 
-  color-scheme: light;
+  /* 칸 강조 농도 (plan.md 19.3): 잉크와 칸 바탕을 섞는 비율. 바탕 대비 명도 차 같은 줄 ≥0.06, 같은 숫자 ≥0.12, 선택 ≥0.18, 단계끼리 ≥0.03 실측 */
+  --hl-peer: 11%;
+  --hl-area: 17%;
+  --hl-same: 23%;
+  --hl-focus: 28%;
+  --hl-selected: 34%;
+
+  /* only: 브라우저의 '웹페이지 다크 모드'(강제 어둡게)가 라이트 화면 색을 바꾸지 않게 (plan.md 19.1) */
+  color-scheme: only light;
 }
 
 /* 밤 연습장: 남색 종이 */
@@ -121,7 +129,7 @@
   --board-piece-light: #fafafa;
   --board-piece-dark: #141a24;
 
-  --kakuro-block: #0e131c;
+  --kakuro-block: #020304; /* 흰 칸과 명도 차 ≥0.15 (plan.md 19.3): 흰 칸을 밝히면 선택 칸 글자 대비가 4.5:1 아래로 떨어져 흑칸을 어둡게 함 */
   --kakuro-clue: #e4e7ee;
   --kakuro-white: #1b2230;
 
@@ -133,6 +141,13 @@
 
   --shadow-card: none;
   --header-bg: var(--color-bg);
+
+  /* 칸 강조 농도 (plan.md 19.3): 잉크와 칸 바탕을 섞는 비율. 바탕 대비 명도 차 같은 줄 ≥0.06, 같은 숫자 ≥0.12, 선택 ≥0.18, 단계끼리 ≥0.03 실측 */
+  --hl-peer: 11%;
+  --hl-area: 16%;
+  --hl-same: 22%;
+  --hl-focus: 27%;
+  --hl-selected: 33%;
 
   color-scheme: dark;
 }
